@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { FIRM } from "@/data/firm";
-import { PRACTICE_AREAS } from "@/data/practice-areas";
+import type { SiteContentDocument, CmsPracticeArea } from "@/lib/cms-types";
 
 interface FooterProps {
   logo: ReactNode;
+  firm: SiteContentDocument["firm"];
+  practiceAreas: CmsPracticeArea[];
 }
 
-export function Footer({ logo }: FooterProps) {
+export function Footer({ logo, firm, practiceAreas }: FooterProps) {
   return (
     <footer className="bg-navy text-ivory border-t border-gold/30">
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-20">
@@ -18,14 +19,11 @@ export function Footer({ logo }: FooterProps) {
               {logo}
             </Link>
             <p className="text-sm leading-relaxed text-ivory/75 max-w-sm">
-              {FIRM.heroSupportingText}
+              {firm.heroSupportingText}
             </p>
             <div className="pt-2 border-t border-gold/20 inline-block">
               <p className="text-[11px] uppercase tracking-[0.2em] text-gold">
-                {FIRM.founderDesignation}
-              </p>
-              <p className="mt-1 font-mono text-xs text-ivory/70">
-                Enrolment No. {FIRM.enrolmentNumber}
+                {firm.founderDesignation}
               </p>
             </div>
           </div>
@@ -41,7 +39,7 @@ export function Footer({ logo }: FooterProps) {
                   Home
                 </Link>
               </li>
-              {FIRM.navigation.map((item) => (
+              {firm.navigation.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -60,7 +58,7 @@ export function Footer({ logo }: FooterProps) {
               Practice Areas
             </h3>
             <ul className="mt-5 space-y-2.5 text-sm text-ivory/80">
-              {PRACTICE_AREAS.slice(0, 6).map((area) => (
+              {practiceAreas.slice(0, 6).map((area) => (
                 <li key={area.slug}>
                   <Link
                     href={`/practice-areas/${area.slug}`}
@@ -75,7 +73,7 @@ export function Footer({ logo }: FooterProps) {
                   href="/practice-areas"
                   className="text-xs uppercase tracking-[0.16em] text-gold hover:underline"
                 >
-                  All 9 Practice Areas →
+                  All Practice Areas →
                 </Link>
               </li>
             </ul>
@@ -87,10 +85,10 @@ export function Footer({ logo }: FooterProps) {
               Chambers &amp; Contact
             </h3>
             <address className="not-italic text-sm leading-relaxed text-ivory/80 space-y-1">
-              <p className="font-medium text-ivory">{FIRM.name}</p>
-              <p>{FIRM.officeAddress.line1}</p>
-              <p>{FIRM.officeAddress.line2}</p>
-              <p>{FIRM.officeAddress.country}</p>
+              <p className="font-medium text-ivory">{firm.name}</p>
+              <p>{firm.officeAddress.line1}</p>
+              <p>{firm.officeAddress.line2}</p>
+              <p>{firm.officeAddress.country}</p>
             </address>
             <div className="space-y-2 pt-2 text-sm">
               <p>
@@ -98,10 +96,10 @@ export function Footer({ logo }: FooterProps) {
                   Telephone
                 </span>
                 <a
-                  href={FIRM.contact.phoneHref}
+                  href={firm.contact.phoneHref}
                   className="text-ivory hover:text-gold transition-colors"
                 >
-                  {FIRM.contact.phoneDisplay}
+                  {firm.contact.phoneDisplay}
                 </a>
               </p>
               <p>
@@ -109,10 +107,10 @@ export function Footer({ logo }: FooterProps) {
                   Email
                 </span>
                 <a
-                  href={FIRM.contact.emailHref}
+                  href={firm.contact.emailHref}
                   className="text-ivory hover:text-gold transition-colors break-all"
                 >
-                  {FIRM.contact.email}
+                  {firm.contact.email}
                 </a>
               </p>
             </div>
@@ -125,16 +123,15 @@ export function Footer({ logo }: FooterProps) {
             <strong className="font-medium text-ivory/80">
               Bar Council of India Notice:
             </strong>{" "}
-            {FIRM.bciComplianceNotice}
+            {firm.bciComplianceNotice}
           </p>
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-ivory/65">
             <p>
-              © 2026 {FIRM.name} ({FIRM.tagline}). Sole Office: Chandigarh,
-              India.
+              © 2026 {firm.name} ({firm.tagline}). Office: {firm.headquarters}.
             </p>
             <div className="flex flex-wrap items-center gap-6">
-              {FIRM.legalLinks.map((item) => (
+              {firm.legalLinks.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -143,6 +140,12 @@ export function Footer({ logo }: FooterProps) {
                   {item.label}
                 </Link>
               ))}
+              <Link
+                href="/admin"
+                className="text-ivory/40 hover:text-gold transition-colors"
+              >
+                Admin
+              </Link>
             </div>
           </div>
         </div>

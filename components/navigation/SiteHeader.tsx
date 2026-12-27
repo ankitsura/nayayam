@@ -4,15 +4,42 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, ArrowRight } from "lucide-react";
-import { FIRM } from "@/data/firm";
-import { PRACTICE_AREAS } from "@/data/practice-areas";
+import type { NavItem } from "@/data/firm";
 import { cn } from "@/lib/utils";
+
+interface PracticeNavEntry {
+  slug: string;
+  index: string;
+  title: string;
+}
 
 interface SiteHeaderProps {
   logo: ReactNode;
+  firmName: string;
+  tagline: string;
+  headquarters: string;
+  officeFull: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  email: string;
+  emailHref: string;
+  navigation: NavItem[];
+  practiceAreas: PracticeNavEntry[];
 }
 
-export function SiteHeader({ logo }: SiteHeaderProps) {
+export function SiteHeader({
+  logo,
+  firmName,
+  tagline,
+  headquarters,
+  officeFull,
+  phoneDisplay,
+  phoneHref,
+  email,
+  emailHref,
+  navigation,
+  practiceAreas,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
@@ -54,23 +81,17 @@ export function SiteHeader({ logo }: SiteHeaderProps) {
       <div className="hidden lg:block border-b border-ivory/10 bg-[#0B1525] text-[11px] text-ivory/70">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-1.5 lg:px-10">
           <div className="flex items-center gap-6 tracking-wide">
-            <span>Chandigarh, India</span>
+            <span>{headquarters}</span>
             <span className="text-gold/50">•</span>
-            <span>Supreme Court of India &amp; Punjab and Haryana High Court</span>
+            <span>{tagline}</span>
           </div>
           <div className="flex items-center gap-6">
-            <a
-              href={FIRM.contact.phoneHref}
-              className="hover:text-gold transition-colors"
-            >
-              {FIRM.contact.phoneDisplay}
+            <a href={phoneHref} className="hover:text-gold transition-colors">
+              {phoneDisplay}
             </a>
             <span className="text-gold/50">|</span>
-            <a
-              href={FIRM.contact.emailHref}
-              className="hover:text-gold transition-colors"
-            >
-              {FIRM.contact.email}
+            <a href={emailHref} className="hover:text-gold transition-colors">
+              {email}
             </a>
           </div>
         </div>
@@ -80,7 +101,7 @@ export function SiteHeader({ logo }: SiteHeaderProps) {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-6 lg:px-10">
         <Link
           href="/"
-          aria-label="Nayayam Home"
+          aria-label={`${firmName} Home`}
           className="focus:outline-none focus-visible:ring-1 focus-visible:ring-gold"
         >
           {logo}
@@ -91,7 +112,7 @@ export function SiteHeader({ logo }: SiteHeaderProps) {
           aria-label="Primary Navigation"
           className="hidden lg:flex items-center gap-8"
         >
-          {FIRM.navigation.map((item) => {
+          {navigation.map((item) => {
             const isActive =
               item.href === "/"
                 ? pathname === "/"
@@ -141,7 +162,7 @@ export function SiteHeader({ logo }: SiteHeaderProps) {
                           </Link>
                         </div>
                         <div className="grid grid-cols-2 gap-x-6 gap-y-2.5">
-                          {PRACTICE_AREAS.map((area) => (
+                          {practiceAreas.map((area) => (
                             <Link
                               key={area.slug}
                               href={`/practice-areas/${area.slug}`}
@@ -205,7 +226,7 @@ export function SiteHeader({ logo }: SiteHeaderProps) {
       {mobileOpen && (
         <div className="lg:hidden fixed inset-x-0 top-[69px] bottom-0 z-50 overflow-y-auto bg-navy border-t border-gold/20 px-6 py-8">
           <nav aria-label="Mobile Navigation" className="space-y-1">
-            {FIRM.navigation.map((item) => {
+            {navigation.map((item) => {
               const isActive =
                 pathname === item.href ||
                 pathname.startsWith(`${item.href}/`);
@@ -223,7 +244,7 @@ export function SiteHeader({ logo }: SiteHeaderProps) {
                   </Link>
                   {item.href === "/practice-areas" && (
                     <div className="pb-4 pl-3 space-y-2">
-                      {PRACTICE_AREAS.map((area) => (
+                      {practiceAreas.map((area) => (
                         <Link
                           key={area.slug}
                           href={`/practice-areas/${area.slug}`}
@@ -243,19 +264,16 @@ export function SiteHeader({ logo }: SiteHeaderProps) {
             <p className="text-[10px] uppercase tracking-[0.2em] text-gold">
               Chambers Address
             </p>
-            <p>{FIRM.officeAddress.full}</p>
+            <p>{officeFull}</p>
             <div className="pt-2 space-y-1.5 border-t border-ivory/10">
-              <a
-                href={FIRM.contact.phoneHref}
-                className="block text-ivory hover:text-gold"
-              >
-                {FIRM.contact.phoneDisplay}
+              <a href={phoneHref} className="block text-ivory hover:text-gold">
+                {phoneDisplay}
               </a>
               <a
-                href={FIRM.contact.emailHref}
+                href={emailHref}
                 className="block text-ivory hover:text-gold break-all"
               >
-                {FIRM.contact.email}
+                {email}
               </a>
             </div>
           </div>

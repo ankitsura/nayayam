@@ -5,7 +5,19 @@ import Link from "next/link";
 import { Mail, CheckCircle2, ShieldAlert } from "lucide-react";
 import { FIRM } from "@/data/firm";
 
-export function ContactInquiryForm() {
+interface ContactInquiryFormProps {
+  contactEmail?: string;
+  phoneDisplay?: string;
+  phoneHref?: string;
+  website?: string;
+}
+
+export function ContactInquiryForm({
+  contactEmail = FIRM.contact.email,
+  phoneDisplay = FIRM.contact.phoneDisplay,
+  phoneHref = FIRM.contact.phoneHref,
+  website = FIRM.website,
+}: ContactInquiryFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -35,10 +47,10 @@ export function ContactInquiryForm() {
       `[Nayayam Website Correspondence] ${subject} — ${name.trim()}`
     );
     const mailBody = encodeURIComponent(
-      `Name: ${name.trim()}\nEmail: ${email.trim()}\nTelephone: ${phone.trim() || "Not provided"}\nSubject: ${subject}\n\nMessage:\n${message.trim()}\n\n---\nNote: Submitted via informational contact page at ${FIRM.website}.`
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\nTelephone: ${phone.trim() || "Not provided"}\nSubject: ${subject}\n\nMessage:\n${message.trim()}\n\n---\nNote: Submitted via informational contact page at ${website}.`
     );
 
-    const href = `mailto:${FIRM.contact.email}?subject=${mailSubject}&body=${mailBody}`;
+    const href = `mailto:${contactEmail}?subject=${mailSubject}&body=${mailBody}`;
     setPreparedMailto(href);
   };
 
@@ -54,14 +66,14 @@ export function ContactInquiryForm() {
         <p className="text-sm leading-relaxed text-charcoal/85">
           Your informational inquiry has been formatted for direct email
           transmission to{" "}
-          <span className="font-medium text-navy">{FIRM.contact.email}</span>.
-          Click below to open your email application, or reach chambers
-          directly by telephone at{" "}
+          <span className="font-medium text-navy">{contactEmail}</span>. Click
+          below to open your email application, or reach chambers directly by
+          telephone at{" "}
           <a
-            href={FIRM.contact.phoneHref}
+            href={phoneHref}
             className="text-navy underline underline-offset-4"
           >
-            {FIRM.contact.phoneDisplay}
+            {phoneDisplay}
           </a>
           .
         </p>
@@ -101,7 +113,6 @@ export function ContactInquiryForm() {
         </h2>
       </div>
 
-      {/* Privacy & Non-Solicitation Caution */}
       <div className="flex items-start gap-3 border border-navy/15 bg-ivory/70 p-4 text-xs leading-relaxed text-charcoal/80">
         <ShieldAlert className="h-4 w-4 text-gold-accessible shrink-0 mt-0.5" />
         <p>
@@ -198,8 +209,8 @@ export function ContactInquiryForm() {
             <option value="Legal Research / Insights Correspondence">
               Legal Research / Insights Correspondence
             </option>
-            <option value="Inter-Jurisdictional Counsel Coordination">
-              Inter-Jurisdictional Counsel Coordination
+            <option value="Corporate & Legal Advisory Inquiry">
+              Corporate &amp; Legal Advisory Inquiry
             </option>
           </select>
         </div>

@@ -1,13 +1,14 @@
 export const INSIGHT_CATEGORIES = [
-  "Supreme Court Judgments",
-  "Punjab and Haryana High Court Judgments",
-  "Delhi High Court Judgments",
   "Constitutional Law",
-  "Administrative Law",
-  "Land and Property Law",
-  "Government Tenders and Procurement",
-  "Civil and Commercial Litigation",
-  "Criminal Law",
+  "Litigation",
+  "Company & Corporate Law",
+  "Corporate Compliance",
+  "General Corporate & Advisory",
+  "Intellectual Property (IPR)",
+  "Service Law",
+  "Labor Law",
+  "Real Estate Law",
+  "Consumer Disputes",
   "Legislative Developments",
   "Legal Commentary",
 ] as const;
@@ -43,139 +44,137 @@ export interface InsightArticle {
 
 export const INSIGHTS: InsightArticle[] = [
   {
-    slug: "sample-judicial-review-public-tenders",
+    slug: "sample-corporate-governance-compliance",
     isSampleTemplate: true,
     sampleLabel: "SAMPLE DEMONSTRATION TEMPLATE — NOT GENUINE LEGAL RESEARCH",
     title:
-      "Scope of Judicial Review in Public Tender Evaluation and Eligibility Interpretation",
+      "Fiduciary Duties of Directors and Statutory Compliance Under the Companies Act, 2013",
     subtitle:
-      "Demonstration template illustrating Nayayam's structured case-analysis framework for public procurement disputes.",
+      "Demonstration template illustrating Nayayam's structured analytical framework for company law and corporate compliance notes.",
     author: "Saksham Kaushik",
     authorDesignation: "Advocate | Founder, Nayayam",
     publicationDate: "2026-01-15",
     readingTime: "5 min read (Template)",
-    category: "Government Tenders and Procurement",
-    practiceAreaSlug: "tenders-procurement",
+    category: "Company & Corporate Law",
+    practiceAreaSlug: "company-law",
     relevantStatute:
-      "Constitution of India (Article 14 & Article 226) — [Placeholder Statutory Framework]",
+      "Companies Act, 2013 (Section 166) — [Placeholder Statutory Framework]",
     caseName: "[Sample Case Name Placeholder — Pending Verified Upload]",
     citation: "[Sample Citation Placeholder — No Fabricated Citation]",
-    court: "High Court / Supreme Court of India [Template Entry]",
+    court: "[Template Entry]",
     facts: [
-      "[Demonstration Placeholder] This sample entry demonstrates how Nayayam Legal Insights structures factual chronologies once a verified judgment analysis is published.",
-      "[Demonstration Placeholder] In a genuine tender-review note, this section summarises the Notice Inviting Tender (NIT), eligibility clauses, technical bid submission and the administrative evaluation order under challenge.",
+      "[Demonstration Placeholder] This sample entry demonstrates how Nayayam Legal Insights structures factual chronologies once a verified legal analysis is published.",
+      "[Demonstration Placeholder] In a genuine corporate-law note, this section summarises board decisions, statutory filings, shareholder resolutions and the dispute or regulatory question under examination.",
     ],
     issues: [
-      "[Demonstration Issue 1] Whether judicial review under Article 226 extends to examining the tendering authority's interpretation of an essential eligibility condition.",
-      "[Demonstration Issue 2] What threshold of arbitrariness, mala fides or procedural perversity must be established to warrant writ interference in public procurement.",
+      "[Demonstration Issue 1] Scope of fiduciary obligations owed by directors under Section 166 of the Companies Act, 2013.",
+      "[Demonstration Issue 2] Evidentiary standards for assessing compliance with board governance procedures.",
     ],
     arguments: [
-      "[Demonstration Petitioner Argument] Illustrates where the petitioner's submissions on strict adherence to published tender norms and Article 14 fairness are summarised.",
-      "[Demonstration Authority Argument] Illustrates where the public authority's submissions on judicial restraint and deference to the author of the tender document are recorded.",
+      "[Demonstration Submission 1] Illustrates where submissions on statutory compliance, corporate records and good-faith business judgement are recorded.",
+      "[Demonstration Submission 2] Illustrates where competing statutory interpretations are examined.",
     ],
     judicialReasoning: [
-      "[Demonstration Reasoning] When populated with genuine judicial research, this section sets out the court's step-by-step reasoning, distinguishing essential eligibility stipulations from ancillary technical conditions.",
-      "[Demonstration Reasoning] All propositions will be linked strictly to verified paragraphs of the judgment under review without unverified extrapolation.",
+      "[Demonstration Reasoning] When populated with genuine research, this section sets out step-by-step legal reasoning grounded in primary statutory text and verified precedent.",
+      "[Demonstration Reasoning] All propositions will be linked strictly to verified authorities without unverified extrapolation.",
     ],
     decision:
-      "[Demonstration Placeholder] This block records the operative order of the Court (e.g., petition allowed, dismissed, or remanded for fresh bid evaluation) strictly as pronounced.",
+      "[Demonstration Placeholder] This block records the operative conclusion or legal proposition strictly as established by the primary authority under review.",
     legalSignificance: [
-      "Demonstrates the standardised structure used by Nayayam Legal Insights for procurement and administrative law research.",
-      "Ensures readers can inspect statutory context, issues, judicial reasoning and primary sources side by side.",
+      "Demonstrates the standardised structure used by Nayayam Legal Insights for company law and compliance research.",
+      "Ensures readers can inspect statutory context, issues, reasoning and primary sources side by side.",
     ],
     relatedJudgments: [
       "[Verified related judgments will be listed here upon publication]",
     ],
     referencesAndSources: [
-      "[Primary Court Order / Official Gazette / Verified Reporter Citation Placeholder]",
+      "[Companies Act, 2013 / Verified Primary Source Placeholder]",
     ],
     relatedSlugs: [
-      "sample-natural-justice-administrative-allotments",
-      "sample-civil-injunction-pleading-standards",
+      "sample-natural-justice-administrative-actions",
+      "sample-real-estate-title-injunction-standards",
     ],
   },
   {
-    slug: "sample-natural-justice-administrative-allotments",
+    slug: "sample-natural-justice-administrative-actions",
     isSampleTemplate: true,
     sampleLabel: "SAMPLE DEMONSTRATION TEMPLATE — NOT GENUINE LEGAL RESEARCH",
     title:
-      "Reasoned Orders and Procedural Fairness in Public Authority Allotment Actions",
+      "Reasoned Orders and Procedural Fairness in Constitutional & Service Matters",
     subtitle:
-      "Demonstration template illustrating analytical notes on administrative law and statutory development authorities.",
+      "Demonstration template illustrating analytical notes on constitutional protections, service law and natural justice.",
     author: "Saksham Kaushik",
     authorDesignation: "Advocate | Founder, Nayayam",
     publicationDate: "2026-01-10",
     readingTime: "4 min read (Template)",
-    category: "Administrative Law",
-    practiceAreaSlug: "government-authorities",
+    category: "Service Law",
+    practiceAreaSlug: "service-law",
     relevantStatute:
-      "Constitution of India (Article 14 & Article 226); State Development Authority Enactments [Placeholder]",
+      "Constitution of India (Article 14 & Article 311); Applicable Service Rules [Placeholder]",
     caseName: "[Sample Case Name Placeholder — Pending Verified Upload]",
     citation: "[Sample Citation Placeholder — No Fabricated Citation]",
-    court: "Punjab and Haryana High Court / Delhi High Court [Template Entry]",
+    court: "[Template Entry]",
     facts: [
-      "[Demonstration Placeholder] This sample outlines how Nayayam documents administrative disputes involving statutory bodies, show-cause notices and reasoned speaking orders.",
-      "[Demonstration Placeholder] Genuine case summaries will specify verified dates of allotment, show-cause notices, replies submitted and impugned administrative orders.",
+      "[Demonstration Placeholder] This sample outlines how Nayayam documents service and administrative disputes involving show-cause notices, departmental inquiries and reasoned orders.",
+      "[Demonstration Placeholder] Genuine case summaries will specify verified dates of notices, replies submitted and impugned orders.",
     ],
     issues: [
-      "[Demonstration Issue 1] Whether an administrative cancellation order lacking recorded reasons satisfies the requirements of natural justice.",
-      "[Demonstration Issue 2] Whether availability of a departmental appeal bars writ scrutiny where breach of audi alteram partem is alleged.",
+      "[Demonstration Issue 1] Whether a departmental order lacking recorded reasons satisfies the requirements of natural justice.",
+      "[Demonstration Issue 2] Procedural safeguards governing disciplinary inquiries and service conditions.",
     ],
     arguments: [
-      "[Demonstration Submissions] Placeholder slot for recording competing statutory interpretations and administrative record references.",
+      "[Demonstration Submissions] Placeholder slot for recording competing statutory interpretations and service-rule references.",
     ],
     judicialReasoning: [
-      "[Demonstration Reasoning] Placeholder slot explaining how courts evaluate the sufficiency of reasons recorded in quasi-judicial and administrative orders.",
+      "[Demonstration Reasoning] Placeholder slot explaining how courts evaluate the sufficiency of reasons recorded in administrative and disciplinary orders.",
     ],
     decision:
-      "[Demonstration Placeholder] Operative directions of the High Court will appear here when replaced with an authentic case note.",
+      "[Demonstration Placeholder] Operative outcome will appear here when replaced with an authentic case note.",
     legalSignificance: [
-      "Establishes a consistent editorial format for tracking administrative law developments affecting public bodies and allottees.",
+      "Establishes a consistent editorial format for tracking service law, labor law and constitutional developments.",
     ],
     relatedJudgments: [
       "[Verified related judgments will be listed here upon publication]",
     ],
-    referencesAndSources: [
-      "[Official High Court Judgment Portal Placeholder]",
-    ],
+    referencesAndSources: ["[Official Judgment / Statutory Text Placeholder]"],
     relatedSlugs: [
-      "sample-judicial-review-public-tenders",
-      "sample-constitutional-writ-maintainability",
+      "sample-corporate-governance-compliance",
+      "sample-ipr-brand-protection-framework",
     ],
   },
   {
-    slug: "sample-civil-injunction-pleading-standards",
+    slug: "sample-real-estate-title-injunction-standards",
     isSampleTemplate: true,
     sampleLabel: "SAMPLE DEMONSTRATION TEMPLATE — NOT GENUINE LEGAL RESEARCH",
     title:
-      "Evidentiary Thresholds for Interim Injunctions in Title and Possession Disputes",
+      "Evidentiary Thresholds for Interim Injunctions in Real Estate and Title Disputes",
     subtitle:
-      "Demonstration template illustrating civil and property litigation commentary within Nayayam Legal Insights.",
+      "Demonstration template illustrating real estate law and civil litigation commentary within Nayayam Legal Insights.",
     author: "Saksham Kaushik",
     authorDesignation: "Advocate | Founder, Nayayam",
     publicationDate: "2026-01-04",
     readingTime: "5 min read (Template)",
-    category: "Land and Property Law",
-    practiceAreaSlug: "land-property",
+    category: "Real Estate Law",
+    practiceAreaSlug: "real-estate-law",
     relevantStatute:
       "Code of Civil Procedure, 1908 (Order XXXIX Rules 1 & 2); Specific Relief Act, 1963 [Placeholder]",
     caseName: "[Sample Case Name Placeholder — Pending Verified Upload]",
     citation: "[Sample Citation Placeholder — No Fabricated Citation]",
-    court: "High Court / Appellate Civil Forum [Template Entry]",
+    court: "[Template Entry]",
     facts: [
-      "[Demonstration Placeholder] Illustrates the factual matrix of a civil title and possession proceeding where interim preservation of status quo is sought.",
+      "[Demonstration Placeholder] Illustrates the factual matrix of a real estate title and possession proceeding where interim preservation of status quo is sought.",
     ],
     issues: [
       "[Demonstration Issue 1] Interplay of prima facie title, balance of convenience and irreparable injury in immovable property suits.",
-      "[Demonstration Issue 2] Evidentiary weight of revenue entries versus registered title instruments at the interlocutory stage.",
+      "[Demonstration Issue 2] Evidentiary weight of registered title instruments at the interlocutory stage.",
     ],
     judicialReasoning: [
-      "[Demonstration Reasoning] Genuine research notes will examine how appellate courts assess discretionary interim orders without conducting a mini-trial.",
+      "[Demonstration Reasoning] Genuine research notes will examine how civil courts assess discretionary interim orders based on documentary title records.",
     ],
     decision:
-      "[Demonstration Placeholder] Placeholder for the verified disposition of the appeal or revision.",
+      "[Demonstration Placeholder] Placeholder for the verified disposition of the proceeding.",
     legalSignificance: [
-      "Provides a structured research template for tracking property, revenue and civil procedure jurisprudence.",
+      "Provides a structured research template for tracking real estate, RERA and civil litigation jurisprudence.",
     ],
     relatedJudgments: [
       "[Verified related judgments will be listed here upon publication]",
@@ -184,52 +183,52 @@ export const INSIGHTS: InsightArticle[] = [
       "[Verified Case Record & Statutory Text Placeholder]",
     ],
     relatedSlugs: [
-      "sample-natural-justice-administrative-allotments",
-      "sample-judicial-review-public-tenders",
+      "sample-natural-justice-administrative-actions",
+      "sample-ipr-brand-protection-framework",
     ],
   },
   {
-    slug: "sample-constitutional-writ-maintainability",
+    slug: "sample-ipr-brand-protection-framework",
     isSampleTemplate: true,
     sampleLabel: "SAMPLE DEMONSTRATION TEMPLATE — NOT GENUINE LEGAL RESEARCH",
     title:
-      "Constitutional Remedies and Exhaustion of Alternative Statutory Mechanisms",
+      "Trademark Distinctiveness, Passing Off & Commercial Brand Protection",
     subtitle:
-      "Demonstration template illustrating constitutional law and High Court writ jurisdiction analysis.",
+      "Demonstration template illustrating intellectual property (IPR) and commercial advisory analysis.",
     author: "Saksham Kaushik",
     authorDesignation: "Advocate | Founder, Nayayam",
     publicationDate: "2025-12-28",
     readingTime: "4 min read (Template)",
-    category: "Constitutional Law",
-    practiceAreaSlug: "constitutional-law",
+    category: "Intellectual Property (IPR)",
+    practiceAreaSlug: "intellectual-property",
     relevantStatute:
-      "Constitution of India (Articles 226 & 136) [Placeholder]",
+      "Trade Marks Act, 1999; Copyright Act, 1957 [Placeholder]",
     caseName: "[Sample Case Name Placeholder — Pending Verified Upload]",
     citation: "[Sample Citation Placeholder — No Fabricated Citation]",
-    court: "Supreme Court of India [Template Entry]",
+    court: "[Template Entry]",
     facts: [
-      "[Demonstration Placeholder] Demonstrates the factual context where a writ petitioner invokes Article 226 directly notwithstanding an appellate provision in a parent statute.",
+      "[Demonstration Placeholder] Demonstrates the factual context where an enterprise seeks statutory or common-law remedies to protect brand identity and proprietary works.",
     ],
     issues: [
-      "[Demonstration Issue] Clarification of recognised exceptions to the self-imposed rule of alternative remedy under Article 226.",
+      "[Demonstration Issue] Thresholds for assessing deceptive similarity, prior user rights and goodwill in trademark disputes.",
     ],
     judicialReasoning: [
-      "[Demonstration Reasoning] Genuine analysis will trace the distinction between lack of jurisdiction and discretionary self-restraint in writ adjudication.",
+      "[Demonstration Reasoning] Genuine analysis will examine statutory protection alongside contractual IP assignment and licensing safeguards.",
     ],
     decision:
-      "[Demonstration Placeholder] Placeholder for verified Supreme Court disposition.",
+      "[Demonstration Placeholder] Placeholder for verified legal disposition.",
     legalSignificance: [
-      "Illustrates how Nayayam Legal Insights bridges constitutional doctrine with practical pleading thresholds.",
+      "Illustrates how Nayayam Legal Insights connects intellectual property doctrine with general corporate practice.",
     ],
     relatedJudgments: [
       "[Verified related judgments will be listed here upon publication]",
     ],
     referencesAndSources: [
-      "[Supreme Court Reports / Official Website Placeholder]",
+      "[Trade Marks Act, 1999 / Official Registry Placeholder]",
     ],
     relatedSlugs: [
-      "sample-judicial-review-public-tenders",
-      "sample-natural-justice-administrative-allotments",
+      "sample-corporate-governance-compliance",
+      "sample-real-estate-title-injunction-standards",
     ],
   },
 ];

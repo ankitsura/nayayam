@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import { FIRM } from "@/data/firm";
-import { SiteHeader } from "@/components/navigation/SiteHeader";
-import { Footer } from "@/components/footer/Footer";
-import { BrandLogo } from "@/components/shared/OfficialAssetFrame";
-import { BciDisclaimerModal } from "@/components/shared/BciDisclaimerModal";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -36,23 +32,11 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Nayayam is a Chandigarh-based legal practice founded by Advocate Saksham Kaushik, engaged in litigation, legal research and advisory work before the Supreme Court of India and Punjab and Haryana High Court.",
-  keywords: [
-    "Nayayam",
-    "Legal practice in Chandigarh",
-    "Advocate Saksham Kaushik",
-    "Punjab and Haryana High Court",
-    "Supreme Court of India",
-    "Constitutional litigation",
-    "Civil litigation",
-    "Government tenders",
-    "Land and property disputes",
-    "Public authority matters",
-  ],
+    "Nayayam is a Chandigarh-based legal practice founded by Advocate Saksham Kaushik, engaged in litigation, constitutional law, general corporate, corporate compliance, company law, IPR, service law, labor law, real estate law and consumer disputes.",
   openGraph: {
     title: "Nayayam | Legal Practice in Chandigarh, India",
     description:
-      "Nayayam is a Chandigarh-based legal practice founded by Advocate Saksham Kaushik, engaged in litigation, legal research and advisory work before the Supreme Court of India and Punjab and Haryana High Court.",
+      "Nayayam is a Chandigarh-based legal practice founded by Advocate Saksham Kaushik, engaged in litigation, corporate advisory, legal research and statutory representation.",
     url: FIRM.website,
     siteName: `${FIRM.name} — ${FIRM.tagline}`,
     locale: "en_IN",
@@ -68,22 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${cormorant.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-ivory text-charcoal">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-navy focus:text-ivory focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-widest"
-        >
-          Skip to main content
-        </a>
-
-        <SiteHeader logo={<BrandLogo variant="navbar" theme="dark" />} />
-
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-
-        <Footer logo={<BrandLogo variant="footer" theme="dark" />} />
-
-        <BciDisclaimerModal />
+        {children}
       </body>
     </html>
   );

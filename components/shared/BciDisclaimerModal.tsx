@@ -25,11 +25,16 @@ function getSnapshot(): boolean {
 }
 
 function getServerSnapshot(): boolean {
-  // Keep hidden during SSR so initial HTML renders cleanly without blocking crawlers
   return true;
 }
 
-export function BciDisclaimerModal() {
+interface BciDisclaimerModalProps {
+  paragraphs?: string[];
+}
+
+export function BciDisclaimerModal({
+  paragraphs = [...FIRM.disclaimerParagraphs],
+}: BciDisclaimerModalProps) {
   const acknowledged = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -58,7 +63,7 @@ export function BciDisclaimerModal() {
         <div className="flex items-center gap-3 mb-4">
           <span className="h-px w-8 bg-gold" aria-hidden="true" />
           <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-gold-accessible">
-            Bar Council of India Compliance Notice
+            Disclaimer
           </span>
         </div>
 
@@ -66,36 +71,13 @@ export function BciDisclaimerModal() {
           id="bci-disclaimer-title"
           className="font-serif text-2xl sm:text-3xl text-navy font-medium"
         >
-          Informational Disclaimer &amp; Acknowledgment
+          Bar Council of India Notice
         </h2>
 
-        <div className="mt-5 space-y-3.5 text-sm leading-relaxed text-charcoal/85">
-          <p>
-            In accordance with the rules of the Bar Council of India, advocates
-            are prohibited from soliciting work or advertising in any manner. By
-            choosing to access{" "}
-            <span className="font-medium text-navy">{FIRM.website}</span>, the
-            user acknowledges and confirms that:
-          </p>
-          <ul className="list-disc pl-5 space-y-2 text-charcoal/80">
-            <li>
-              The user wishes to obtain factual information about {FIRM.brandCase}
-              , its founder Advocate {FIRM.founderName} (Enrolment No.{" "}
-              {FIRM.enrolmentNumber}), and its areas of legal practice for
-              personal informational purposes;
-            </li>
-            <li>
-              There has been no advertisement, personal communication,
-              solicitation, invitation or inducement of any sort whatsoever from{" "}
-              {FIRM.brandCase} or its members to solicit any work or engagement
-              through this website;
-            </li>
-            <li>
-              The material provided on this website does not constitute legal
-              advice, nor does viewing or communicating through this website
-              establish an advocate-client relationship.
-            </li>
-          </ul>
+        <div className="mt-5 space-y-4 text-sm leading-relaxed text-charcoal/85">
+          {paragraphs.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
         </div>
 
         <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-navy/15 pt-6">
@@ -104,7 +86,7 @@ export function BciDisclaimerModal() {
             onClick={handleAcknowledge}
             className="text-xs uppercase tracking-[0.16em] text-navy hover:text-gold-accessible underline underline-offset-4"
           >
-            Read Full Legal Disclaimer
+            Read Full Disclaimer
           </Link>
 
           <button
@@ -112,7 +94,7 @@ export function BciDisclaimerModal() {
             onClick={handleAcknowledge}
             className="inline-flex items-center justify-center bg-navy px-7 py-3 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated transition-colors cursor-pointer"
           >
-            I Acknowledge &amp; Proceed
+            I Agree &amp; Proceed
           </button>
         </div>
       </div>

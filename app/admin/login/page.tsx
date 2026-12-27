@@ -1,0 +1,54 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { redirect } from "next/navigation";
+import { getAdminSession, hasAnyAdminUser } from "@/lib/auth";
+import { AdminLoginClient } from "@/components/admin/AdminLoginClient";
+
+async function AdminLoginGate() {
+  await io();
+  const session = await getAdminSession();
+  if (session) {
+    redirect("/admin");
+  }
+
+  let hasAdmin = false;
+  let dbError: string | null = null;
+  try {
+    hasAdmin = await hasAnyAdminUser();
+  } catch (err) {
+    dbError =
+      err instanceof Error
+        ? err.message
+        : "Unable to connect to MongoDB. Verify MONGO_URI in .env.";
+  }
+
+  if (dbError) {
+    return (
+      <div className="min-h-screen bg-navy text-ivory flex items-center justify-center p-6">
+        <div className="max-w-md border border-red-400/40 bg-navy-elevated p-8 space-y-3">
+          <p className="text-xs uppercase tracking-[0.2em] text-gold">
+            Database Connection Error
+          </p>
+          <h1 className="font-serif text-2xl">MongoDB Unavailable</h1>
+          <p className="text-sm text-ivory/80 leading-relaxed">{dbError}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return <AdminLoginClient hasAdmin={hasAdmin} />;
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-navy flex items-center justify-center text-xs uppercase tracking-[0.22em] text-gold">
+          Verifying Chambers Session...
+        </div>
+      }
+    >
+      <AdminLoginGate />
+    </Suspense>
+  );
+}

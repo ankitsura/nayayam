@@ -6,7 +6,6 @@ import { Search, ArrowRight, AlertCircle } from "lucide-react";
 import {
   INSIGHT_CATEGORIES,
   type InsightArticle,
-  type InsightCategory,
 } from "@/data/insights";
 import { formatDisplayDate, cn } from "@/lib/utils";
 
@@ -16,9 +15,15 @@ interface InsightsRepositoryProps {
 
 export function InsightsRepository({ articles }: InsightsRepositoryProps) {
   const [query, setQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<
-    "All" | InsightCategory
-  >("All");
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+
+  const categories = useMemo(() => {
+    const set = new Set<string>(INSIGHT_CATEGORIES);
+    for (const item of articles) {
+      if (item.category) set.add(item.category);
+    }
+    return Array.from(set);
+  }, [articles]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -89,7 +94,7 @@ export function InsightsRepository({ articles }: InsightsRepositoryProps) {
             >
               All Categories ({articles.length})
             </button>
-            {INSIGHT_CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const count = articles.filter(
                 (item) => item.category === category
               ).length;

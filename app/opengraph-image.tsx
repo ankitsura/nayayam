@@ -58,8 +58,8 @@ export default function OpenGraphImage() {
               maxWidth: "900px",
             }}
           >
-            Chandigarh-based legal practice before the Supreme Court of India
-            and Punjab and Haryana High Court.
+            Chandigarh-based legal practice engaged in litigation, corporate
+            advisory, statutory compliance and legal research.
           </div>
         </div>
 
@@ -73,7 +73,7 @@ export default function OpenGraphImage() {
             color: "rgba(247, 245, 240, 0.72)",
           }}
         >
-          <span>Advocate {FIRM.founderName} • {FIRM.enrolmentNumber}</span>
+          <span>Advocate {FIRM.founderName}</span>
           <span style={{ color: "#B99A62" }}>nayayam.in</span>
         </div>
       </div>

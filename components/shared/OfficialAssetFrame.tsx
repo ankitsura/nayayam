@@ -8,26 +8,40 @@ interface BrandLogoProps {
   variant: "navbar" | "hero" | "footer";
   theme?: "light" | "dark";
   className?: string;
+  logoOriginalUrl?: string;
+  logoTransparentUrl?: string;
+  firmName?: string;
+  tagline?: string;
 }
 
 /**
- * Renders the authentic uploaded NAYAYAM logo when present in /public/images/.
- * When absent, displays a clearly identified placeholder frame (never substituting
- * a generic emblem) preserving the official name and tagline.
+ * Renders an uploaded Vercel Blob logo URL when assigned in the Admin Media
+ * Manager, or a local file in /public/images/, or an explicit placeholder frame.
  */
 export function BrandLogo({
   variant,
   theme = "dark",
   className,
+  logoOriginalUrl,
+  logoTransparentUrl,
+  firmName = FIRM.name,
+  tagline = FIRM.tagline,
 }: BrandLogoProps) {
-  const transparentLogo = resolvePublicAsset(
+  const localTransparent = resolvePublicAsset(
     OFFICIAL_ASSET_PATHS.logoTransparent
   );
-  const originalLogo = resolvePublicAsset(OFFICIAL_ASSET_PATHS.logoOriginal);
+  const localOriginal = resolvePublicAsset(OFFICIAL_ASSET_PATHS.logoOriginal);
+
   const chosenAsset =
     theme === "light"
-      ? transparentLogo ?? originalLogo
-      : originalLogo ?? transparentLogo;
+      ? logoTransparentUrl?.trim() ||
+        logoOriginalUrl?.trim() ||
+        localTransparent ||
+        localOriginal
+      : logoOriginalUrl?.trim() ||
+        logoTransparentUrl?.trim() ||
+        localOriginal ||
+        localTransparent;
 
   if (chosenAsset) {
     const dimensions =
@@ -41,7 +55,7 @@ export function BrandLogo({
       <div className={cn("inline-flex items-center", className)}>
         <Image
           src={chosenAsset}
-          alt={`${FIRM.name} — ${FIRM.tagline}`}
+          alt={`${firmName} — ${tagline}`}
           width={dimensions.width}
           height={dimensions.height}
           className={cn("object-contain", dimensions.cls)}
@@ -61,18 +75,7 @@ export function BrandLogo({
               theme === "dark" ? "text-ivory" : "text-navy"
             )}
           >
-            {FIRM.name}
-          </span>
-          <span
-            className={cn(
-              "hidden xl:inline-block text-[9px] uppercase tracking-[0.14em] px-1.5 py-0.5 border",
-              theme === "dark"
-                ? "border-gold/35 text-gold/80"
-                : "border-navy/20 text-muted"
-            )}
-            title="Awaiting /public/images/nayayam-logo-transparent.webp"
-          >
-            Logo Asset Pending
+            {firmName}
           </span>
         </div>
         <span
@@ -81,7 +84,7 @@ export function BrandLogo({
             theme === "dark" ? "text-gold" : "text-gold-accessible"
           )}
         >
-          {FIRM.tagline}
+          {tagline}
         </span>
       </div>
     );
@@ -98,7 +101,7 @@ export function BrandLogo({
       )}
     >
       <span className="font-serif text-2xl sm:text-3xl font-semibold tracking-[0.2em]">
-        {FIRM.name}
+        {firmName}
       </span>
       <span
         className={cn(
@@ -106,7 +109,7 @@ export function BrandLogo({
           theme === "dark" ? "text-gold" : "text-gold-accessible"
         )}
       >
-        {FIRM.tagline}
+        {tagline}
       </span>
       <span
         className={cn(
@@ -114,11 +117,7 @@ export function BrandLogo({
           theme === "dark" ? "text-ivory/60" : "text-muted"
         )}
       >
-        [Official Logo Placeholder · Add{" "}
-        {theme === "dark"
-          ? "nayayam-logo-original.webp"
-          : "nayayam-logo-transparent.webp"}{" "}
-        to /public/images/]
+        [Logo Placeholder · Upload via Admin Media Manager or /public/images/]
       </span>
     </div>
   );
@@ -127,20 +126,34 @@ export function BrandLogo({
 interface FounderPortraitProps {
   className?: string;
   priority?: boolean;
+  portraitUrl?: string;
+  founderName?: string;
+  founderRole?: string;
+  founderDesignation?: string;
+  firmName?: string;
+  location?: string;
 }
 
 /**
- * Renders the authentic uploaded portrait of Advocate Saksham Kaushik when
- * /public/images/saksham-kaushik.webp exists, or an explicit editorial
- * placeholder frame without fabricating any AI or stock photograph.
+ * Renders the uploaded portrait URL from CMS/Vercel Blob or /public/images/saksham-kaushik.webp,
+ * or an explicit editorial placeholder frame.
  */
 export function FounderPortrait({
   className,
   priority = false,
+  portraitUrl,
+  founderName = FOUNDER.name,
+  founderRole = FOUNDER.roleTitle,
+  founderDesignation = FOUNDER.designation,
+  firmName = FIRM.name,
+  location = FIRM.headquarters,
 }: FounderPortraitProps) {
-  const portraitSrc = resolvePublicAsset(OFFICIAL_ASSET_PATHS.founderPortrait);
+  const localPortrait = resolvePublicAsset(
+    OFFICIAL_ASSET_PATHS.founderPortrait
+  );
+  const resolvedSrc = portraitUrl?.trim() || localPortrait;
 
-  if (portraitSrc) {
+  if (resolvedSrc) {
     return (
       <div
         className={cn(
@@ -149,8 +162,8 @@ export function FounderPortrait({
         )}
       >
         <Image
-          src={portraitSrc}
-          alt={`${FOUNDER.name}, ${FOUNDER.roleTitle}`}
+          src={resolvedSrc}
+          alt={`${founderName}, ${founderRole}`}
           fill
           sizes="(max-width: 768px) 100vw, 440px"
           className="object-cover object-top"
@@ -167,16 +180,15 @@ export function FounderPortrait({
         className
       )}
       role="img"
-      aria-label={`Portrait placeholder for ${FOUNDER.name}, ${FOUNDER.roleTitle}`}
+      aria-label={`Portrait placeholder for ${founderName}, ${founderRole}`}
     >
-      {/* Subtle architectural frame lines */}
       <div
         className="pointer-events-none absolute inset-4 border border-gold/20"
         aria-hidden="true"
       />
       <div className="relative z-10 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-gold">
         <span>Founder Portrait</span>
-        <span>{FOUNDER.enrolmentNumber}</span>
+        <span>{founderDesignation}</span>
       </div>
 
       <div className="relative z-10 my-auto text-center px-3">
@@ -184,24 +196,24 @@ export function FounderPortrait({
           <span className="font-serif text-2xl text-gold">SK</span>
         </div>
         <p className="font-serif text-2xl text-ivory tracking-wide">
-          {FOUNDER.name}
+          {founderName}
         </p>
         <p className="mt-1 text-xs uppercase tracking-[0.18em] text-gold">
-          {FOUNDER.roleTitle}
+          {founderRole}
         </p>
         <div className="mx-auto mt-6 max-w-[260px] border border-dashed border-gold/35 bg-navy-elevated/70 px-3 py-2.5">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ivory/85">
             Authentic Photograph Pending
           </p>
           <p className="mt-1 font-mono text-[10px] text-ivory/65 break-all">
-            /public/images/saksham-kaushik.webp
+            Upload in /admin Media Manager
           </p>
         </div>
       </div>
 
       <div className="relative z-10 flex items-center justify-between border-t border-gold/20 pt-3 text-[10px] uppercase tracking-[0.18em] text-ivory/60">
-        <span>{FIRM.name}</span>
-        <span>{FIRM.headquarters}</span>
+        <span>{firmName}</span>
+        <span>{location}</span>
       </div>
     </div>
   );
