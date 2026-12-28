@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { FIRM } from "@/data/firm";
 import { FOUNDER } from "@/data/founder";
-import { OFFICIAL_ASSET_PATHS, resolvePublicAsset } from "@/lib/assets";
+import { resolveOfficialAsset } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 interface BrandLogoProps {
@@ -10,13 +10,17 @@ interface BrandLogoProps {
   className?: string;
   logoOriginalUrl?: string;
   logoTransparentUrl?: string;
+  monogramUrl?: string;
   firmName?: string;
   tagline?: string;
 }
 
+const WATERMARK_CORNER_CLIP =
+  "polygon(0% 0%, 100% 0%, 100% 89%, 86% 89%, 86% 100%, 0% 100%)";
+
 /**
- * Renders an uploaded Vercel Blob logo URL when assigned in the Admin Media
- * Manager, or a local file in /public/images/, or an explicit placeholder frame.
+ * Renders the authentic uploaded NAYAYAM logo or monogram cleanly across
+ * navbar, hero, and footer placements with proper proportions.
  */
 export function BrandLogo({
   variant,
@@ -24,68 +28,107 @@ export function BrandLogo({
   className,
   logoOriginalUrl,
   logoTransparentUrl,
+  monogramUrl,
   firmName = FIRM.name,
   tagline = FIRM.tagline,
 }: BrandLogoProps) {
-  const localTransparent = resolvePublicAsset(
-    OFFICIAL_ASSET_PATHS.logoTransparent
-  );
-  const localOriginal = resolvePublicAsset(OFFICIAL_ASSET_PATHS.logoOriginal);
+  const localTransparent = resolveOfficialAsset("logoTransparent");
+  const localOriginal = resolveOfficialAsset("logoOriginal");
+  const localMonogram = resolveOfficialAsset("monogram");
 
   const chosenAsset =
     theme === "light"
       ? logoTransparentUrl?.trim() ||
-        logoOriginalUrl?.trim() ||
         localTransparent ||
+        logoOriginalUrl?.trim() ||
         localOriginal
       : logoOriginalUrl?.trim() ||
-        logoTransparentUrl?.trim() ||
         localOriginal ||
+        logoTransparentUrl?.trim() ||
         localTransparent;
 
-  if (chosenAsset) {
-    const dimensions =
-      variant === "navbar"
-        ? { width: 156, height: 44, cls: "h-10 w-auto" }
-        : variant === "hero"
-          ? { width: 220, height: 110, cls: "h-24 sm:h-28 w-auto" }
-          : { width: 180, height: 80, cls: "h-16 w-auto" };
-
-    return (
-      <div className={cn("inline-flex items-center", className)}>
-        <Image
-          src={chosenAsset}
-          alt={`${firmName} — ${tagline}`}
-          width={dimensions.width}
-          height={dimensions.height}
-          className={cn("object-contain", dimensions.cls)}
-          priority={variant !== "footer"}
-        />
-      </div>
-    );
-  }
+  const chosenMonogram = monogramUrl?.trim() || localMonogram;
 
   if (variant === "navbar") {
     return (
-      <div className={cn("inline-flex flex-col leading-none", className)}>
-        <div className="flex items-baseline gap-2">
+      <div className={cn("inline-flex items-center gap-3.5", className)}>
+        {chosenMonogram ? (
+          <div className="relative h-11 w-9 shrink-0">
+            <Image
+              src={chosenMonogram}
+              alt={`${firmName} Monogram`}
+              fill
+              sizes="44px"
+              className="object-contain"
+              priority
+            />
+          </div>
+        ) : chosenAsset ? (
+          <div
+            className="relative h-12 w-11 shrink-0 overflow-hidden"
+            aria-hidden="true"
+          >
+            <Image
+              src={chosenAsset}
+              alt=""
+              width={78}
+              height={78}
+              className="absolute left-1/2 -translate-x-1/2 -top-[5px] h-[78px] w-[78px] max-w-none object-contain"
+              priority
+            />
+          </div>
+        ) : null}
+
+        <div className="inline-flex flex-col leading-none">
           <span
             className={cn(
-              "font-serif text-xl sm:text-2xl font-semibold tracking-[0.18em]",
+              "font-serif text-xl sm:text-2xl font-semibold tracking-[0.2em]",
               theme === "dark" ? "text-ivory" : "text-navy"
             )}
           >
             {firmName}
           </span>
+          <span
+            className={cn(
+              "mt-1.5 text-[9px] font-medium uppercase tracking-[0.26em]",
+              theme === "dark" ? "text-gold" : "text-gold-accessible"
+            )}
+          >
+            {tagline}
+          </span>
         </div>
-        <span
-          className={cn(
-            "mt-1 text-[9px] font-medium uppercase tracking-[0.26em]",
-            theme === "dark" ? "text-gold" : "text-gold-accessible"
-          )}
-        >
-          {tagline}
-        </span>
+      </div>
+    );
+  }
+
+  if (chosenAsset) {
+    const dimensions =
+      variant === "hero"
+        ? {
+            width: 340,
+            height: 340,
+            cls: "h-48 w-48 sm:h-64 sm:w-64 lg:h-72 lg:w-72",
+          }
+        : {
+            width: 200,
+            height: 200,
+            cls: "h-36 w-36 sm:h-40 sm:w-40",
+          };
+    const isLocalStaticAsset = chosenAsset.startsWith("/images/");
+
+    return (
+      <div className={cn("inline-flex items-center justify-center", className)}>
+        <Image
+          src={chosenAsset}
+          alt={`${firmName} — ${tagline}`}
+          width={dimensions.width}
+          height={dimensions.height}
+          style={
+            isLocalStaticAsset ? undefined : { clipPath: WATERMARK_CORNER_CLIP }
+          }
+          className={cn("object-contain", dimensions.cls)}
+          priority={variant === "hero"}
+        />
       </div>
     );
   }
@@ -148,9 +191,7 @@ export function FounderPortrait({
   firmName = FIRM.name,
   location = FIRM.headquarters,
 }: FounderPortraitProps) {
-  const localPortrait = resolvePublicAsset(
-    OFFICIAL_ASSET_PATHS.founderPortrait
-  );
+  const localPortrait = resolveOfficialAsset("founderPortrait");
   const resolvedSrc = portraitUrl?.trim() || localPortrait;
 
   if (resolvedSrc) {

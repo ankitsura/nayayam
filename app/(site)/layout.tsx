@@ -33,6 +33,7 @@ export default async function SiteLayout({
             theme="dark"
             logoOriginalUrl={media.logoOriginalUrl}
             logoTransparentUrl={media.logoTransparentUrl}
+            monogramUrl={media.monogramUrl}
             firmName={firm.name}
             tagline={firm.tagline}
           />
@@ -64,6 +65,7 @@ export default async function SiteLayout({
             theme="dark"
             logoOriginalUrl={media.logoOriginalUrl}
             logoTransparentUrl={media.logoTransparentUrl}
+            monogramUrl={media.monogramUrl}
             firmName={firm.name}
             tagline={firm.tagline}
           />

@@ -71,52 +71,61 @@ export default async function HomePage() {
           />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-6 py-20 sm:py-28 lg:px-10 lg:py-36">
-          <div className="max-w-4xl">
-            <div className="mb-8">
-              <BrandLogo
-                variant="hero"
-                theme="dark"
-                logoOriginalUrl={media.logoOriginalUrl}
-                logoTransparentUrl={media.logoTransparentUrl}
-                firmName={firm.name}
-                tagline={firm.tagline}
-              />
+        <div className="relative mx-auto max-w-7xl px-6 py-20 sm:py-24 lg:px-10 lg:py-32">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-3 mb-5">
+                <span className="h-px w-10 bg-gold" aria-hidden="true" />
+                <span className="text-xs font-medium uppercase tracking-[0.26em] text-gold">
+                  {firm.tagline}
+                </span>
+              </div>
+
+              <h1 className="font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-medium tracking-[0.06em] text-ivory leading-[1.05]">
+                {firm.name}
+              </h1>
+
+              <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-[1.7] text-ivory/90 font-light">
+                {firm.heroSupportingText}
+              </p>
+
+              <p className="mt-4 max-w-2xl border-l-2 border-gold/60 pl-4 text-sm sm:text-base leading-relaxed text-ivory/75">
+                {firm.heroAdditionalLine}
+              </p>
+
+              <div className="mt-10 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/practice-areas"
+                  className="inline-flex items-center gap-2.5 border border-gold bg-gold px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-navy hover:bg-ivory hover:border-ivory transition-colors"
+                >
+                  <span>Areas of Practice</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-2.5 border border-ivory/30 px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:border-gold hover:text-gold transition-colors"
+                >
+                  <span>About Us</span>
+                </Link>
+              </div>
             </div>
 
-            <div className="inline-flex items-center gap-3 mb-5">
-              <span className="h-px w-10 bg-gold" aria-hidden="true" />
-              <span className="text-xs font-medium uppercase tracking-[0.26em] text-gold">
-                {firm.tagline}
-              </span>
-            </div>
-
-            <h1 className="font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-medium tracking-[0.06em] text-ivory leading-[1.05]">
-              {firm.name}
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-[1.7] text-ivory/90 font-light">
-              {firm.heroSupportingText}
-            </p>
-
-            <p className="mt-4 max-w-2xl border-l-2 border-gold/60 pl-4 text-sm sm:text-base leading-relaxed text-ivory/75">
-              {firm.heroAdditionalLine}
-            </p>
-
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link
-                href="/practice-areas"
-                className="inline-flex items-center gap-2.5 border border-gold bg-gold px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-navy hover:bg-ivory hover:border-ivory transition-colors"
-              >
-                <span>Areas of Practice</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-2.5 border border-ivory/30 px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:border-gold hover:text-gold transition-colors"
-              >
-                <span>About Us</span>
-              </Link>
+            <div className="lg:col-span-5 flex justify-start lg:justify-end">
+              <div className="relative border border-gold/25 bg-[#0C172B]/55 backdrop-blur-sm p-6 sm:p-8 lg:p-10">
+                <div
+                  className="pointer-events-none absolute inset-3 border border-gold/15"
+                  aria-hidden="true"
+                />
+                <BrandLogo
+                  variant="hero"
+                  theme="dark"
+                  logoOriginalUrl={media.logoOriginalUrl}
+                  logoTransparentUrl={media.logoTransparentUrl}
+                  monogramUrl={media.monogramUrl}
+                  firmName={firm.name}
+                  tagline={firm.tagline}
+                />
+              </div>
             </div>
           </div>
 

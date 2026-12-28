@@ -263,81 +263,118 @@ function mergeSiteDefaults(
   };
 }
 
-export async function getSiteContent(): Promise<SiteContentDocument> {
+async function fetchCachedSiteContent(): Promise<SiteContentDocument> {
   "use cache";
   cacheTag(CMS_TAGS.all, CMS_TAGS.site);
   cacheLife("hours");
 
+  await ensureCmsSeeded();
+  const db = await getDb();
+  const doc = await db
+    .collection<SiteContentDocument & { _id: string }>("cms_site")
+    .findOne({ _id: "main" }, { projection: { _id: 0 } });
+  return mergeSiteDefaults(doc);
+}
+
+/**
+ * Reads site content from cache without poisoning the cache on transient DB outages:
+ * any MongoDB failure throws out of the `"use cache"` boundary so fallback defaults
+ * are returned only for the current request.
+ */
+export async function getSiteContent(): Promise<SiteContentDocument> {
   try {
-    await ensureCmsSeeded();
-    const db = await getDb();
-    const doc = await db
-      .collection<SiteContentDocument & { _id: string }>("cms_site")
-      .findOne({ _id: "main" }, { projection: { _id: 0 } });
-    return mergeSiteDefaults(doc);
+    return await fetchCachedSiteContent();
   } catch {
     return getDefaultSiteContent();
   }
 }
 
-export async function getAllPracticeAreas(): Promise<CmsPracticeArea[]> {
+async function fetchCachedPracticeAreas(): Promise<CmsPracticeArea[]> {
   "use cache";
   cacheTag(CMS_TAGS.all, CMS_TAGS.practiceAreas);
   cacheLife("hours");
 
+  await ensureCmsSeeded();
+  const db = await getDb();
+  const docs = await db
+    .collection<CmsPracticeArea>("cms_practice_areas")
+    .find({}, { projection: { _id: 0 } })
+    .sort({ index: 1, title: 1 })
+    .toArray();
+  return docs.length > 0 ? dedupeBySlug(docs) : PRACTICE_AREAS;
+}
+
+export async function getAllPracticeAreas(): Promise<CmsPracticeArea[]> {
   try {
-    await ensureCmsSeeded();
-    const db = await getDb();
-    const docs = await db
-      .collection<CmsPracticeArea>("cms_practice_areas")
-      .find({}, { projection: { _id: 0 } })
-      .sort({ index: 1, title: 1 })
-      .toArray();
-    return docs.length > 0 ? dedupeBySlug(docs) : PRACTICE_AREAS;
+    return await fetchCachedPracticeAreas();
   } catch {
     return PRACTICE_AREAS;
   }
 }
 
-export async function getCmsPracticeAreaBySlug(
+async function fetchCachedPracticeAreaBySlug(
   slug: string
 ): Promise<CmsPracticeArea | null> {
   "use cache";
   cacheTag(CMS_TAGS.all, CMS_TAGS.practiceAreas, `practice:${slug}`);
   cacheLife("hours");
 
-  const areas = await getAllPracticeAreas();
+  const areas = await fetchCachedPracticeAreas();
   return areas.find((a) => a.slug === slug) ?? null;
 }
 
-export async function getAllInsights(): Promise<CmsInsightArticle[]> {
+export async function getCmsPracticeAreaBySlug(
+  slug: string
+): Promise<CmsPracticeArea | null> {
+  try {
+    return await fetchCachedPracticeAreaBySlug(slug);
+  } catch {
+    return PRACTICE_AREAS.find((a) => a.slug === slug) ?? null;
+  }
+}
+
+async function fetchCachedInsights(): Promise<CmsInsightArticle[]> {
   "use cache";
   cacheTag(CMS_TAGS.all, CMS_TAGS.insights);
   cacheLife("hours");
 
+  await ensureCmsSeeded();
+  const db = await getDb();
+  const docs = await db
+    .collection<CmsInsightArticle>("cms_insights")
+    .find({}, { projection: { _id: 0 } })
+    .sort({ publicationDate: -1 })
+    .toArray();
+  return docs.length > 0 ? dedupeBySlug(docs) : INSIGHTS;
+}
+
+export async function getAllInsights(): Promise<CmsInsightArticle[]> {
   try {
-    await ensureCmsSeeded();
-    const db = await getDb();
-    const docs = await db
-      .collection<CmsInsightArticle>("cms_insights")
-      .find({}, { projection: { _id: 0 } })
-      .sort({ publicationDate: -1 })
-      .toArray();
-    return docs.length > 0 ? dedupeBySlug(docs) : INSIGHTS;
+    return await fetchCachedInsights();
   } catch {
     return INSIGHTS;
   }
 }
 
-export async function getCmsInsightBySlug(
+async function fetchCachedInsightBySlug(
   slug: string
 ): Promise<CmsInsightArticle | null> {
   "use cache";
   cacheTag(CMS_TAGS.all, CMS_TAGS.insights, `insight:${slug}`);
   cacheLife("hours");
 
-  const items = await getAllInsights();
+  const items = await fetchCachedInsights();
   return items.find((item) => item.slug === slug) ?? null;
+}
+
+export async function getCmsInsightBySlug(
+  slug: string
+): Promise<CmsInsightArticle | null> {
+  try {
+    return await fetchCachedInsightBySlug(slug);
+  } catch {
+    return INSIGHTS.find((item) => item.slug === slug) ?? null;
+  }
 }
 
 /**

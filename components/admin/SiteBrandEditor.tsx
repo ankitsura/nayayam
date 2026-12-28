@@ -227,9 +227,12 @@ export function SiteBrandEditor({
                 <span>Add Nav Link</span>
               </button>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-3">
               {firm.navigation.map((nav, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center border border-navy/10 sm:border-0 p-2.5 sm:p-0 bg-ivory/25 sm:bg-transparent"
+                >
                   <input
                     type="text"
                     value={nav.label}
@@ -239,7 +242,7 @@ export function SiteBrandEditor({
                       setFirm({ ...firm, navigation: next });
                     }}
                     placeholder="Label"
-                    className="col-span-5 border border-navy/20 bg-ivory/35 px-3 py-2 text-sm text-navy"
+                    className="sm:col-span-5 border border-navy/20 bg-ivory/35 px-3 py-2 text-sm text-navy"
                   />
                   <input
                     type="text"
@@ -250,7 +253,7 @@ export function SiteBrandEditor({
                       setFirm({ ...firm, navigation: next });
                     }}
                     placeholder="/route"
-                    className="col-span-6 border border-navy/20 bg-ivory/35 px-3 py-2 text-sm font-mono text-navy"
+                    className="sm:col-span-6 border border-navy/20 bg-ivory/35 px-3 py-2 text-sm font-mono text-navy"
                   />
                   <button
                     type="button"
@@ -260,7 +263,7 @@ export function SiteBrandEditor({
                         navigation: firm.navigation.filter((_, i) => i !== idx),
                       })
                     }
-                    className="col-span-1 border border-red-800/20 p-2 text-red-700 hover:bg-red-50 flex justify-center cursor-pointer"
+                    className="sm:col-span-1 border border-red-800/20 p-2 text-red-700 hover:bg-red-50 flex justify-center cursor-pointer"
                     title="Remove link"
                   >
                     <Trash2 className="h-4 w-4" />

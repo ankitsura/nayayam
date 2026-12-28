@@ -147,7 +147,7 @@ export function PracticeAreasEditor({
           </button>
         </div>
 
-        <div className="space-y-1.5 max-h-[540px] overflow-y-auto pr-1">
+        <div className="space-y-1.5 max-h-[260px] lg:max-h-[540px] overflow-y-auto pr-1">
           {items.map((item) => (
             <button
               key={item.slug}

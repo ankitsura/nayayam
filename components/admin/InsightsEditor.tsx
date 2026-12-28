@@ -159,7 +159,7 @@ export function InsightsEditor({
           </button>
         </div>
 
-        <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
+        <div className="space-y-2 max-h-[260px] lg:max-h-[560px] overflow-y-auto pr-1">
           {items.map((item) => (
             <button
               key={item.slug}
