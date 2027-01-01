@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { getSiteContent } from "@/lib/cms";
+import { parseJsonBody } from "@/lib/api-validation";
 import {
   createEnquiryRecord,
   updateEnquiryEmailDelivery,
 } from "@/lib/enquiries";
 import { sendEnquiryEmails } from "@/lib/mail";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import {
+  hasControlChars,
+  isValidEmail,
+  isValidPhone,
+} from "@/lib/validation";
 
 interface ContactRequestPayload {
   name?: string;
@@ -17,14 +21,12 @@ interface ContactRequestPayload {
   acknowledged?: boolean;
 }
 
-function hasHeaderBreak(value: string): boolean {
-  return /[\r\n]/.test(value);
-}
-
 export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as ContactRequestPayload;
+  const parsed = await parseJsonBody<ContactRequestPayload>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
 
+  try {
     const name = body.name?.trim() || "";
     const email = body.email?.trim() || "";
     const phone = body.phone?.trim() || "";
@@ -32,33 +34,28 @@ export async function POST(request: Request) {
     const message = body.message?.trim() || "";
     const acknowledged = body.acknowledged === true;
 
-    if (!name || name.length < 2 || name.length > 120 || hasHeaderBreak(name)) {
+    if (!name || name.length < 2 || name.length > 120 || hasControlChars(name)) {
       return NextResponse.json(
         { error: "Please provide a valid full name (2 to 120 characters)." },
         { status: 400 }
       );
     }
 
-    if (
-      !email ||
-      email.length > 200 ||
-      hasHeaderBreak(email) ||
-      !EMAIL_PATTERN.test(email)
-    ) {
+    if (!isValidEmail(email)) {
       return NextResponse.json(
         { error: "Please provide a valid email address." },
         { status: 400 }
       );
     }
 
-    if (phone.length > 40 || hasHeaderBreak(phone)) {
+    if (phone && !isValidPhone(phone)) {
       return NextResponse.json(
-        { error: "Please provide a valid telephone number." },
+        { error: "Please provide a valid telephone number (6 to 16 digits)." },
         { status: 400 }
       );
     }
 
-    if (!subject || subject.length > 160 || hasHeaderBreak(subject)) {
+    if (!subject || subject.length > 160 || hasControlChars(subject)) {
       return NextResponse.json(
         { error: "Please select or provide a valid inquiry subject." },
         { status: 400 }

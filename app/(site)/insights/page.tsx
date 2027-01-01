@@ -1,23 +1,32 @@
-import { getAllInsights } from "@/lib/cms";
+import { getAllInsights, getSiteContent } from "@/lib/cms";
 import { buildPageMetadata } from "@/lib/seo";
 import { PageBanner } from "@/components/shared/PageBanner";
 import { InsightsRepository } from "@/components/insights/InsightsRepository";
 
-export const metadata = buildPageMetadata({
-  title: "Nayayam Legal Insights | Legal Research & Analysis",
-  description:
-    "Nayayam Legal Insights — Legal Developments. Judicial Reasoning. Legislative Analysis. Repository for case-law analysis and statutory commentary.",
-  path: "/insights",
-});
+export async function generateMetadata() {
+  const { firm } = await getSiteContent();
+  const brandLabel = firm.brandCase || firm.name;
+
+  return buildPageMetadata({
+    title: `${brandLabel} Legal Insights | Legal Research & Analysis`,
+    description: `${brandLabel} Legal Insights — Legal Developments. Judicial Reasoning. Legislative Analysis. Repository for case-law analysis and statutory commentary.`,
+    path: "/insights",
+    firm,
+  });
+}
 
 export default async function InsightsPage() {
-  const articles = await getAllInsights();
+  const [articles, site] = await Promise.all([
+    getAllInsights(),
+    getSiteContent(),
+  ]);
+  const brandLabel = site.firm.brandCase || site.firm.name;
 
   return (
     <>
       <PageBanner
         eyebrow="Research Repository"
-        title="Nayayam Legal Insights"
+        title={`${brandLabel} Legal Insights`}
         description="Legal Developments. Judicial Reasoning. Legislative Analysis."
         breadcrumbs={[{ label: "Insights" }]}
       />

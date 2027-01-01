@@ -1,43 +1,84 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin, Mail, Phone, Scale, BookOpen, Building2 } from "lucide-react";
-import { getAllInsights, getAllPracticeAreas, getSiteContent } from "@/lib/cms";
+import {
+  getAllInsights,
+  getAllPracticeAreas,
+  getAllTeamMembers,
+  getSiteContent,
+} from "@/lib/cms";
 import { buildPageMetadata } from "@/lib/seo";
 import { formatDisplayDate } from "@/lib/utils";
-import { BrandLogo, FounderPortrait } from "@/components/shared/OfficialAssetFrame";
+import {
+  BrandLogo,
+  FounderPortrait,
+  TeamMemberPortrait,
+} from "@/components/shared/OfficialAssetFrame";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Reveal } from "@/components/shared/Reveal";
 
-export const metadata = buildPageMetadata({
-  title: "Nayayam | Legal Practice in Chandigarh, India",
-  description:
-    "Nayayam is a Chandigarh-based legal practice founded by Advocate Saksham Kaushik, engaged in litigation, constitutional law, corporate compliance, company law, general corporate, IPR, real estate law, service law, labor law and consumer disputes.",
-  path: "/",
-});
+export async function generateMetadata() {
+  const [site, practiceAreas] = await Promise.all([
+    getSiteContent(),
+    getAllPracticeAreas(),
+  ]);
+  const { firm, founder } = site;
+  const brandLabel = firm.brandCase || firm.name;
+  const practiceSummary = practiceAreas
+    .slice(0, 6)
+    .map((area) => area.title.toLowerCase())
+    .join(", ");
+
+  return buildPageMetadata({
+    title: [
+      brandLabel,
+      firm.headquarters ? `Legal Practice in ${firm.headquarters}` : "",
+    ]
+      .filter(Boolean)
+      .join(" | "),
+    description: [
+      brandLabel && firm.headquarters
+        ? `${brandLabel} is a legal practice in ${firm.headquarters}`
+        : brandLabel,
+      founder.name
+        ? `founded by ${founder.designation || "Advocate"} ${founder.name}`
+        : "",
+      practiceSummary
+        ? `engaged in ${practiceSummary}.`
+        : firm.heroSupportingText,
+    ]
+      .filter(Boolean)
+      .join(" "),
+    path: "/",
+    firm,
+  });
+}
 
 export default async function HomePage() {
-  const [site, practiceAreas, insights] = await Promise.all([
+  const [site, practiceAreas, insights, teamMembers] = await Promise.all([
     getSiteContent(),
     getAllPracticeAreas(),
     getAllInsights(),
+    getAllTeamMembers(),
   ]);
 
   const { firm, founder, media } = site;
+
+  const postalCode = firm.officeAddress.line2.match(/\b\d{6}\b/)?.[0];
 
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "LegalService",
     name: firm.name,
     url: firm.website,
-    description:
-      "Chandigarh-based legal practice engaged in litigation, corporate advisory, statutory compliance and legal research.",
+    description: firm.heroSupportingText,
     telephone: firm.contact.phoneDisplay,
     email: firm.contact.email,
     address: {
       "@type": "PostalAddress",
       streetAddress: firm.officeAddress.line1,
       addressLocality: firm.headquarters,
-      postalCode: "160103",
+      ...(postalCode ? { postalCode } : {}),
       addressCountry: "IN",
     },
     founder: {
@@ -57,14 +98,16 @@ export default async function HomePage() {
       {/* HERO SECTION */}
       <section className="relative overflow-hidden bg-navy text-ivory">
         <div className="absolute inset-0">
-          <Image
-            src={media.heroImageUrl || "/images/architecture/hero-judicial-colonnade.webp"}
-            alt="Classical sandstone colonnade at twilight"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-35"
-          />
+          {media.heroImageUrl && (
+            <Image
+              src={media.heroImageUrl}
+              alt="Classical sandstone colonnade at twilight"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center opacity-35"
+            />
+          )}
           <div
             className="absolute inset-0 bg-gradient-to-b from-navy/85 via-navy/75 to-navy"
             aria-hidden="true"
@@ -144,7 +187,12 @@ export default async function HomePage() {
                 Area of Practice
               </p>
               <p className="mt-1.5 text-sm text-ivory/85">
-                Litigation, Corporate, Constitutional &amp; IPR
+                {practiceAreas.length > 0
+                  ? practiceAreas
+                      .slice(0, 4)
+                      .map((a) => a.shortTitle)
+                      .join(", ")
+                  : firm.tagline}
               </p>
             </div>
             <div>
@@ -206,17 +254,19 @@ export default async function HomePage() {
 
             <Reveal delay={0.1} className="md:col-span-6">
               <div className="relative aspect-[4/3] overflow-hidden border border-navy/15 bg-navy">
-                <Image
-                  src={media.aboutImageUrl || "/images/architecture/chandigarh-civic-geometry.webp"}
-                  alt="Chandigarh monumental concrete and sandstone civic architecture"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                />
+                {media.aboutImageUrl && (
+                  <Image
+                    src={media.aboutImageUrl}
+                    alt={`${firm.headquarters} institutional civic architecture`}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                )}
               </div>
               <p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-muted">
-                Rooted in Chandigarh — Litigation, Corporate Advisory &amp; Legal
-                Research
+                Rooted in {firm.headquarters} — Litigation, Corporate Advisory
+                &amp; Legal Research
               </p>
             </Reveal>
           </div>
@@ -230,7 +280,7 @@ export default async function HomePage() {
             <SectionHeader
               eyebrow="Areas of Practice"
               title="Litigation, Corporate Advisory & Statutory Law"
-              description={`Nayayam undertakes litigation, corporate compliance, legal drafting, research and advisory matters across ${practiceAreas.length} practice areas.`}
+              description={`${firm.brandCase || firm.name} undertakes litigation, corporate compliance, legal drafting, research and advisory matters across ${practiceAreas.length} practice areas.`}
             />
             <Link
               href="/practice-areas"
@@ -344,10 +394,10 @@ export default async function HomePage() {
 
               <div className="pt-2">
                 <Link
-                  href="/founder"
+                  href="/team"
                   className="inline-flex items-center gap-2.5 bg-navy px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated transition-colors"
                 >
-                  <span>View Complete Founder Profile</span>
+                  <span>Meet Founder &amp; Legal Team</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -356,26 +406,92 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* LEGAL RESEARCH AND INSIGHTS */}
+      {/* TEAM OVERVIEW (all non-founder members in compact cards; full details on /team) */}
       <section className="bg-ivory-deep/50 py-12 sm:py-14 lg:py-16 border-b border-navy/10">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-9">
+            <SectionHeader
+              eyebrow="Legal Team"
+              title="Practice Associates &amp; Researchers"
+              description={`Meet the team contributing to litigation, corporate advisory, compliance and legal research across ${firm.brandCase || firm.name}.`}
+            />
+            <Link
+              href="/team#legal-team"
+              className="inline-flex items-center gap-2 self-start md:self-auto border border-navy/25 px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-navy hover:border-navy hover:bg-navy hover:text-ivory transition-colors shrink-0"
+            >
+              <span>Team &amp; Full Profiles</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {teamMembers.length === 0 ? (
+            <div className="border border-navy/15 bg-white p-8 text-center space-y-2">
+              <p className="font-serif text-xl text-navy">
+                Team Profiles Coming Soon
+              </p>
+              <p className="text-sm text-muted max-w-xl mx-auto">
+                Team profiles can be added or updated from Chambers CMS and will
+                appear here automatically.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              {teamMembers.map((member, idx) => (
+                <Reveal key={member.slug} delay={idx * 0.025}>
+                  <Link
+                    href={`/team#${member.slug}`}
+                    className="group flex h-full flex-col border border-navy/15 bg-white p-3 sm:p-3.5 transition-colors hover:border-gold"
+                  >
+                    <TeamMemberPortrait
+                      compact
+                      name={member.name}
+                      title={member.title}
+                      photoUrl={member.photoUrl}
+                      firmName={firm.name}
+                      location={firm.headquarters}
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                    />
+                    <div className="mt-3 flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="font-serif text-base sm:text-lg font-medium text-navy group-hover:text-gold-accessible transition-colors leading-snug">
+                          {member.name}
+                        </h3>
+                        <p className="mt-0.5 text-[10px] sm:text-[11px] uppercase tracking-[0.1em] text-gold-accessible leading-snug">
+                          {member.title}
+                        </p>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 text-navy/35 group-hover:text-gold-accessible group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                    </div>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* LEGAL RESEARCH AND INSIGHTS */}
+      <section className="bg-ivory py-12 sm:py-14 lg:py-16 border-b border-navy/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center lg:gap-10 mb-9">
             <div className="md:col-span-7">
               <SectionHeader
-                eyebrow="Nayayam Legal Insights"
+                eyebrow={`${firm.brandCase || firm.name} Legal Insights`}
                 title="Legal Developments. Judicial Reasoning. Legislative Analysis."
                 description="A structured legal knowledge repository dedicated to statutory analysis, corporate commentary and case-law notes."
               />
             </div>
             <div className="md:col-span-5">
-              <div className="relative aspect-[16/10] overflow-hidden border border-navy/15">
-                <Image
-                  src={media.insightsImageUrl || "/images/architecture/legal-research-library.webp"}
-                  alt="Legal research library with bound statutory reporters"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover"
-                />
+              <div className="relative aspect-[16/10] overflow-hidden border border-navy/15 bg-navy">
+                {media.insightsImageUrl && (
+                  <Image
+                    src={media.insightsImageUrl}
+                    alt="Legal research library with bound statutory reporters"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover"
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -421,7 +537,7 @@ export default async function HomePage() {
               href="/insights"
               className="inline-flex items-center gap-2 border border-navy/30 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-navy hover:bg-navy hover:text-ivory transition-colors"
             >
-              <span>Visit Nayayam Legal Insights</span>
+              <span>Visit {firm.brandCase || firm.name} Legal Insights</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -429,14 +545,14 @@ export default async function HomePage() {
       </section>
 
       {/* PROFESSIONAL CONTACT */}
-      <section className="bg-ivory py-12 sm:py-14 lg:py-16">
+      <section className="bg-ivory-deep/50 py-12 sm:py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="border border-navy/15 bg-white p-6 sm:p-10 lg:p-12">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
                 <SectionHeader
                   eyebrow="Chambers & Contact"
-                  title="Chandigarh Office"
+                  title={`${firm.headquarters.split(",")[0] || firm.brandCase} Office`}
                   description="For professional correspondence, legal research inquiries or chamber appointments, please reach out using the official details below."
                 />
                 <div className="mt-8">

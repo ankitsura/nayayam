@@ -7,12 +7,31 @@ import { PageBanner } from "@/components/shared/PageBanner";
 import { FounderPortrait } from "@/components/shared/OfficialAssetFrame";
 import { Reveal } from "@/components/shared/Reveal";
 
-export const metadata = buildPageMetadata({
-  title: "About Us | Nayayam — Legal Practice in Chandigarh",
-  description:
-    "About Us — Nayayam is an independent Chandigarh-based legal practice founded by Advocate Saksham Kaushik, engaged in litigation, corporate advisory and legal research.",
-  path: "/about",
-});
+export async function generateMetadata() {
+  const { firm, founder } = await getSiteContent();
+  const location = firm.headquarters;
+  const brandLabel = firm.brandCase || firm.name;
+  const description = [
+    brandLabel && location
+      ? `${brandLabel} is a legal practice in ${location}`
+      : brandLabel,
+    founder.name
+      ? `founded by ${founder.designation || "Advocate"} ${founder.name}`
+      : "",
+    firm.heroSupportingText,
+  ]
+    .filter(Boolean)
+    .join(" — ");
+
+  return buildPageMetadata({
+    title: [brandLabel, location ? `Legal Practice in ${location}` : ""]
+      .filter(Boolean)
+      .join(" | "),
+    description,
+    path: "/",
+    firm,
+  });
+}
 
 export default async function AboutPage() {
   const { firm, about, founder, media } = await getSiteContent();
@@ -22,7 +41,7 @@ export default async function AboutPage() {
       <PageBanner
         eyebrow="About Us"
         title="About Us"
-        description="An independent Chandigarh-based legal practice engaged in litigation, corporate advisory, statutory compliance and legal research."
+        description={firm.heroSupportingText}
         breadcrumbs={[{ label: "About Us" }]}
       />
 
@@ -45,14 +64,16 @@ export default async function AboutPage() {
             </div>
 
             <div className="md:col-span-5">
-              <div className="relative aspect-[4/3] overflow-hidden border border-navy/15">
-                <Image
-                  src={media.aboutImageUrl || "/images/architecture/chandigarh-civic-geometry.webp"}
-                  alt="Chandigarh institutional civic architecture"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover"
-                />
+              <div className="relative aspect-[4/3] overflow-hidden border border-navy/15 bg-navy">
+                {media.aboutImageUrl && (
+                  <Image
+                    src={media.aboutImageUrl}
+                    alt={`${firm.headquarters} institutional civic architecture`}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover"
+                  />
+                )}
               </div>
               <p className="mt-3 text-xs uppercase tracking-[0.15em] text-muted">
                 Office at {firm.officeAddress.full}
@@ -126,10 +147,10 @@ export default async function AboutPage() {
               </p>
               <div className="pt-2 flex flex-wrap gap-4">
                 <Link
-                  href="/founder"
+                  href="/team"
                   className="inline-flex items-center gap-2 bg-navy px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated transition-colors"
                 >
-                  <span>Founder Profile</span>
+                  <span>Founder &amp; Legal Team</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link

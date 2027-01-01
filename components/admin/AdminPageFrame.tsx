@@ -4,6 +4,7 @@ import { requireAdminSession } from "@/lib/auth";
 import {
   getAllInsightsDirect,
   getAllPracticeAreasDirect,
+  getAllTeamMembersDirect,
   getSiteContentDirect,
 } from "@/lib/cms";
 import { getBlobConfigStatus, listMediaBlobs } from "@/lib/blob";
@@ -23,9 +24,12 @@ async function AdminSectionLoader({ section }: { section: AdminSectionId }) {
   const needsPracticeAreas =
     section === "overview" ||
     section === "practice-areas" ||
-    section === "insights";
+    section === "insights" ||
+    section === "team";
   const needsInsights = section === "overview" || section === "insights";
-  const needsMedia = section === "overview" || section === "media";
+  const needsMedia =
+    section === "overview" || section === "media" || section === "team";
+  const needsTeam = section === "overview" || section === "team";
   const needsEnquiries = section === "enquiries";
   const needsEnquirySummary = section === "overview";
 
@@ -33,6 +37,7 @@ async function AdminSectionLoader({ section }: { section: AdminSectionId }) {
     practiceAreas,
     insights,
     mediaResult,
+    teamMembers,
     enquiries,
     enquirySummary,
     site,
@@ -42,6 +47,7 @@ async function AdminSectionLoader({ section }: { section: AdminSectionId }) {
     needsMedia
       ? listMediaBlobs()
       : Promise.resolve({ status: getBlobConfigStatus(), items: [] }),
+    needsTeam ? getAllTeamMembersDirect() : Promise.resolve([]),
     needsEnquiries ? getAllEnquiriesDirect() : Promise.resolve([]),
     needsEnquirySummary
       ? getEnquiriesSummaryDirect()
@@ -58,6 +64,7 @@ async function AdminSectionLoader({ section }: { section: AdminSectionId }) {
       initialInsights={insights}
       initialMediaBlobs={mediaResult.items}
       blobStatus={mediaResult.status}
+      initialTeamMembers={teamMembers}
       initialEnquiries={enquiries}
       enquirySummary={enquirySummary}
       smtpStatus={smtpStatus}

@@ -2,44 +2,53 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import {
   hashPassword,
-  hasAnyAdminUser,
   setAdminSessionCookie,
   type AdminUserDoc,
 } from "@/lib/auth";
+import { parseJsonBody } from "@/lib/api-validation";
+import { isValidEmail } from "@/lib/validation";
 import { getDb } from "@/lib/mongodb";
 
 export async function POST(request: Request) {
+  const parsed = await parseJsonBody<{
+    name?: string;
+    email?: string;
+    password?: string;
+  }>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
+
   try {
-    const alreadyInitialized = await hasAnyAdminUser();
-    if (alreadyInitialized) {
+    const db = await getDb();
+    const existingCount = await db
+      .collection<AdminUserDoc>("admin_users")
+      .countDocuments();
+    if (existingCount > 0) {
       return NextResponse.json(
-        {
-          error:
-            "Administrator account already exists. Please sign in instead.",
-        },
+        { error: "An administrator account already exists. Please sign in." },
         { status: 403 }
       );
     }
 
-    const body = (await request.json()) as {
-      name?: string;
-      email?: string;
-      password?: string;
-    };
-
-    const name = body.name?.trim() || "Saksham Kaushik";
+    const name = body.name?.trim() || "Administrator";
     const email = body.email?.trim().toLowerCase() || "";
     const password = body.password || "";
 
-    if (!email || !email.includes("@")) {
+    if (name.length < 2 || name.length > 100) {
+      return NextResponse.json(
+        { error: "Administrator name must be between 2 and 100 characters." },
+        { status: 400 }
+      );
+    }
+    if (!isValidEmail(email)) {
       return NextResponse.json(
         { error: "Please enter a valid email address." },
         { status: 400 }
       );
     }
-    if (password.length < 8) {
+    if (password.length < 8 || password.length > 128) {
       return NextResponse.json(
-        { error: "Password must be at least 8 characters long." },
+        { error: "Password must be between 8 and 128 characters long." },
         { status: 400 }
       );
     }
@@ -57,8 +66,9 @@ export async function POST(request: Request) {
       updatedAt: now,
     };
 
-    const db = await getDb();
-    await db.collection<AdminUserDoc>("admin_users").insertOne(user);
+    const users = db.collection<AdminUserDoc>("admin_users");
+    await users.createIndex({ email: 1 }, { unique: true }).catch(() => {});
+    await users.insertOne(user);
     await setAdminSessionCookie(user);
 
     return NextResponse.json({

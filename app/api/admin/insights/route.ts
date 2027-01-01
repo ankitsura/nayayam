@@ -1,17 +1,23 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { getAllInsightsDirect } from "@/lib/cms";
+import { getAllInsightsDirect, getSiteContentDirect } from "@/lib/cms";
 import { revalidateCmsAll } from "@/lib/cms-revalidate";
 import { getDb } from "@/lib/mongodb";
+import {
+  isMongoDuplicateKeyError,
+  parseJsonBody,
+} from "@/lib/api-validation";
+import {
+  cleanStringArray,
+  dedupeStrings,
+  isValidIsoDate,
+  isValidSlug,
+  slugify,
+} from "@/lib/validation";
+import { INSIGHT_CATEGORIES, type InsightCategory } from "@/data/insights";
 import type { CmsInsightArticle } from "@/lib/cms-types";
 
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
+const ALLOWED_CATEGORIES: ReadonlySet<string> = new Set(INSIGHT_CATEGORIES);
 
 export async function GET() {
   const session = await getAdminSession();
@@ -36,14 +42,42 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const body = (await request.json()) as Partial<CmsInsightArticle>;
-    const title = body.title?.trim() || "";
-    const slug = slugify(body.slug?.trim() || title);
+  const parsed = await parseJsonBody<Partial<CmsInsightArticle>>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
 
-    if (!title || !slug) {
+  try {
+    const title = body.title?.trim() || "";
+    const rawSlug = body.slug?.trim();
+    const slug = rawSlug ? slugify(rawSlug) : slugify(title);
+    const category = (body.category || "Legal Commentary") as string;
+    const publicationDate =
+      body.publicationDate?.trim() || new Date().toISOString().slice(0, 10);
+
+    if (title.length < 3 || title.length > 220) {
       return NextResponse.json(
-        { error: "Title and valid URL slug are required." },
+        { error: "Article title must be between 3 and 220 characters." },
+        { status: 400 }
+      );
+    }
+    if (!isValidSlug(slug)) {
+      return NextResponse.json(
+        {
+          error:
+            "URL slug must contain lowercase letters, numbers, and hyphens only.",
+        },
+        { status: 400 }
+      );
+    }
+    if (!ALLOWED_CATEGORIES.has(category)) {
+      return NextResponse.json(
+        { error: "Please select a valid Legal Insights category." },
+        { status: 400 }
+      );
+    }
+    if (!isValidIsoDate(publicationDate)) {
+      return NextResponse.json(
+        { error: "Publication date must be a valid calendar date (YYYY-MM-DD)." },
         { status: 400 }
       );
     }
@@ -58,6 +92,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const site =
+      !body.author?.trim() || !body.authorDesignation?.trim()
+        ? await getSiteContentDirect()
+        : null;
+
     const item: CmsInsightArticle = {
       slug,
       isSampleTemplate: Boolean(body.isSampleTemplate),
@@ -66,43 +105,42 @@ export async function POST(request: Request) {
         "SAMPLE DEMONSTRATION TEMPLATE — NOT GENUINE LEGAL RESEARCH",
       title,
       subtitle: body.subtitle?.trim() || "",
-      author: body.author?.trim() || "Saksham Kaushik",
+      author: body.author?.trim() || site?.founder.name || "",
       authorDesignation:
-        body.authorDesignation?.trim() || "Advocate | Founder, Nayayam",
-      publicationDate:
-        body.publicationDate?.trim() || new Date().toISOString().slice(0, 10),
+        body.authorDesignation?.trim() || site?.founder.roleTitle || "",
+      publicationDate,
       readingTime: body.readingTime?.trim() || "5 min read",
-      category: body.category || "Legal Commentary",
-      practiceAreaSlug: body.practiceAreaSlug?.trim() || "litigation",
+      category: category as InsightCategory,
+      practiceAreaSlug: body.practiceAreaSlug?.trim() || "",
       relevantStatute: body.relevantStatute?.trim() || "",
       caseName: body.caseName?.trim() || "",
       citation: body.citation?.trim() || "",
       court: body.court?.trim() || "",
-      facts: Array.isArray(body.facts) ? body.facts : [],
-      issues: Array.isArray(body.issues) ? body.issues : [],
-      arguments: Array.isArray(body.arguments) ? body.arguments : [],
-      judicialReasoning: Array.isArray(body.judicialReasoning)
-        ? body.judicialReasoning
-        : [],
+      facts: cleanStringArray(body.facts),
+      issues: cleanStringArray(body.issues),
+      arguments: cleanStringArray(body.arguments),
+      judicialReasoning: cleanStringArray(body.judicialReasoning),
       decision: body.decision?.trim() || "",
-      legalSignificance: Array.isArray(body.legalSignificance)
-        ? body.legalSignificance
-        : [],
-      relatedJudgments: Array.isArray(body.relatedJudgments)
-        ? body.relatedJudgments
-        : [],
-      referencesAndSources: Array.isArray(body.referencesAndSources)
-        ? body.referencesAndSources
-        : [],
-      relatedSlugs: Array.isArray(body.relatedSlugs) ? body.relatedSlugs : [],
+      legalSignificance: cleanStringArray(body.legalSignificance),
+      relatedJudgments: cleanStringArray(body.relatedJudgments),
+      referencesAndSources: cleanStringArray(body.referencesAndSources),
+      relatedSlugs: dedupeStrings(cleanStringArray(body.relatedSlugs)).filter(
+        (rel) => isValidSlug(rel) && rel !== slug
+      ),
       updatedAt: new Date().toISOString(),
     };
 
-    await coll.insertOne(item);
+    await coll.insertOne({ ...item });
     revalidateCmsAll([`/insights/${slug}`]);
 
     return NextResponse.json({ ok: true, item }, { status: 201 });
   } catch (err) {
+    if (isMongoDuplicateKeyError(err)) {
+      return NextResponse.json(
+        { error: `An insight article with slug "${slugify(body.slug || body.title || "")}" already exists.` },
+        { status: 409 }
+      );
+    }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to create insight." },
       { status: 500 }

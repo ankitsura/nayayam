@@ -5,15 +5,27 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Lock, ArrowLeft, ShieldCheck } from "lucide-react";
+import { isValidEmail } from "@/lib/validation";
 
 interface AdminLoginClientProps {
   hasAdmin: boolean;
   logoUrl?: string | null;
+  firmName?: string;
+  tagline?: string;
+  founderName?: string;
+  contactEmail?: string;
 }
 
-export function AdminLoginClient({ hasAdmin, logoUrl }: AdminLoginClientProps) {
+export function AdminLoginClient({
+  hasAdmin,
+  logoUrl,
+  firmName = "",
+  tagline = "",
+  founderName = "",
+  contactEmail = "",
+}: AdminLoginClientProps) {
   const router = useRouter();
-  const [name, setName] = useState("Saksham Kaushik");
+  const [name, setName] = useState(founderName);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -26,14 +38,18 @@ export function AdminLoginClient({ hasAdmin, logoUrl }: AdminLoginClientProps) {
     e.preventDefault();
     setError(null);
 
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
+    if (!isValidEmail(email) || !password) {
+      setError("Please enter a valid email address and password.");
       return;
     }
 
     if (isSetup) {
-      if (password.length < 8) {
-        setError("Password must be at least 8 characters long.");
+      if (name.trim().length < 2 || name.trim().length > 100) {
+        setError("Administrator name must be between 2 and 100 characters.");
+        return;
+      }
+      if (password.length < 8 || password.length > 128) {
+        setError("Password must be between 8 and 128 characters long.");
         return;
       }
       if (password !== confirmPassword) {
@@ -87,14 +103,15 @@ export function AdminLoginClient({ hasAdmin, logoUrl }: AdminLoginClientProps) {
             </div>
           )}
           <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-gold">
-            NAYAYAM • LAW • JUSTICE • SOLUTIONS
+            {[firmName, tagline].filter(Boolean).join(" • ") ||
+              "Chambers Administration"}
           </p>
           <h1 className="font-serif text-4xl text-ivory font-medium">
             {isSetup ? "Initial Admin Setup" : "Chambers Admin Console"}
           </h1>
           <p className="text-sm text-ivory/70">
             {isSetup
-              ? "Create your primary administrator credentials to manage NAYAYAM content and Vercel Blob media."
+              ? "Create your primary administrator credentials to manage website content and Vercel Blob media."
               : "Sign in to manage pages, practice areas, insights and media assets."}
           </p>
         </div>
@@ -154,7 +171,7 @@ export function AdminLoginClient({ hasAdmin, logoUrl }: AdminLoginClientProps) {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="info@nayayam.in"
+              placeholder={contactEmail || "admin@domain.in"}
               className="w-full border border-navy/20 bg-white px-3.5 py-2.5 text-sm text-navy focus:border-gold focus:outline-none"
             />
           </div>

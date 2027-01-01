@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
+import { parseJsonBody } from "@/lib/api-validation";
 import { deleteEnquiryById, updateEnquiryStatus } from "@/lib/enquiries";
 import type { EnquiryStatus } from "@/lib/cms-types";
 
@@ -18,9 +19,18 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const parsed = await parseJsonBody<{ status?: string }>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
+
   try {
     const { id } = await context.params;
-    const body = (await request.json()) as { status?: string };
+    if (!id?.trim()) {
+      return NextResponse.json(
+        { error: "Invalid enquiry identifier." },
+        { status: 400 }
+      );
+    }
     const status = body.status as EnquiryStatus | undefined;
 
     if (!status || !ALLOWED_STATUSES.has(status)) {

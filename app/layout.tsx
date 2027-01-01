@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
-import { FIRM } from "@/data/firm";
+import { getSiteContent } from "@/lib/cms";
+import { resolveSiteBaseOrigin } from "@/lib/seo";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -25,24 +26,43 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(FIRM.website),
-  title: {
-    default: "Nayayam | Legal Practice in Chandigarh, India",
-    template: "%s",
-  },
-  description:
-    "Nayayam is a Chandigarh-based legal practice founded by Advocate Saksham Kaushik, engaged in litigation, constitutional law, general corporate, corporate compliance, company law, IPR, service law, labor law, real estate law and consumer disputes.",
-  openGraph: {
-    title: "Nayayam | Legal Practice in Chandigarh, India",
-    description:
-      "Nayayam is a Chandigarh-based legal practice founded by Advocate Saksham Kaushik, engaged in litigation, corporate advisory, legal research and statutory representation.",
-    url: FIRM.website,
-    siteName: `${FIRM.name} — ${FIRM.tagline}`,
-    locale: "en_IN",
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { firm, founder } = await getSiteContent();
+  const baseOrigin = resolveSiteBaseOrigin(firm.website);
+  const brandLabel = firm.brandCase || firm.name;
+  const location = firm.headquarters;
+  const defaultTitle = [brandLabel, location ? `Legal Practice in ${location}` : ""]
+    .filter(Boolean)
+    .join(" | ");
+  const description = [
+    brandLabel && location ? `${brandLabel} is a legal practice in ${location}` : brandLabel,
+    founder.name
+      ? `founded by ${founder.designation || "Advocate"} ${founder.name}`
+      : "",
+    firm.heroSupportingText,
+  ]
+    .filter(Boolean)
+    .join(" — ");
+
+  return {
+    metadataBase: new URL(baseOrigin),
+    title: {
+      default: defaultTitle || "Legal Practice",
+      template: "%s",
+    },
+    description: description || firm.introBody,
+    openGraph: {
+      title: defaultTitle || "Legal Practice",
+      description: description || firm.introBody,
+      url: baseOrigin,
+      ...(firm.name && firm.tagline
+        ? { siteName: `${firm.name} — ${firm.tagline}` }
+        : {}),
+      locale: "en_IN",
+      type: "website",
+    },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

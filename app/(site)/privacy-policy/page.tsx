@@ -3,12 +3,17 @@ import { getSiteContent } from "@/lib/cms";
 import { buildPageMetadata } from "@/lib/seo";
 import { PageBanner } from "@/components/shared/PageBanner";
 
-export const metadata = buildPageMetadata({
-  title: "Privacy Policy | Nayayam",
-  description:
-    "Privacy Policy governing informational browsing and correspondence on the official website of Nayayam.",
-  path: "/privacy-policy",
-});
+export async function generateMetadata() {
+  const { firm } = await getSiteContent();
+  const brandLabel = firm.brandCase || firm.name;
+
+  return buildPageMetadata({
+    title: `Privacy Policy | ${brandLabel}`,
+    description: `Privacy Policy governing informational browsing and correspondence on the official website of ${brandLabel}.`,
+    path: "/privacy-policy",
+    firm,
+  });
+}
 
 export default async function PrivacyPolicyPage() {
   const { firm, legalPages } = await getSiteContent();

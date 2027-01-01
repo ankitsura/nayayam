@@ -8,11 +8,12 @@ export function revalidateCmsAll(extraPaths: string[] = []): void {
   revalidateTag(CMS_TAGS.site, "max");
   revalidateTag(CMS_TAGS.practiceAreas, "max");
   revalidateTag(CMS_TAGS.insights, "max");
+  revalidateTag(CMS_TAGS.team, "max");
 
   const corePaths = [
     "/",
     "/about",
-    "/founder",
+    "/team",
     "/practice-areas",
     "/insights",
     "/contact",

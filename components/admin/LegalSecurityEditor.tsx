@@ -45,6 +45,23 @@ export function LegalSecurityEditor({
   const handlePasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
     onError("");
+
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      onError("Administrator name must be between 2 and 100 characters.");
+      return;
+    }
+    if (newPassword) {
+      if (!currentPassword) {
+        onError("Please enter your current password to set a new password.");
+        return;
+      }
+      if (newPassword.length < 8 || newPassword.length > 128) {
+        onError("New password must be between 8 and 128 characters long.");
+        return;
+      }
+    }
+
     setPwSaving(true);
     try {
       const res = await fetch("/api/admin/auth/password", {
@@ -70,6 +87,18 @@ export function LegalSecurityEditor({
     } finally {
       setPwSaving(false);
     }
+  };
+
+  const handleSaveLegal = () => {
+    onError("");
+    if (
+      legalPages.disclaimerSections.some((s) => !s.title.trim()) ||
+      legalPages.privacySections.some((s) => !s.title.trim())
+    ) {
+      onError("Every Disclaimer and Privacy Policy section requires a heading.");
+      return;
+    }
+    onSaveLegalPages(legalPages);
   };
 
   return (
@@ -112,7 +141,7 @@ export function LegalSecurityEditor({
           <button
             type="button"
             disabled={saving}
-            onClick={() => onSaveLegalPages(legalPages)}
+            onClick={handleSaveLegal}
             className="inline-flex items-center gap-2 bg-navy px-5 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
@@ -191,7 +220,7 @@ export function LegalSecurityEditor({
           <button
             type="button"
             disabled={saving}
-            onClick={() => onSaveLegalPages(legalPages)}
+            onClick={handleSaveLegal}
             className="inline-flex items-center gap-2 bg-navy px-5 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />

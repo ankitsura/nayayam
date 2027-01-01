@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { CmsMediaRecord, MediaSlots } from "@/lib/cms-types";
 import type { BlobConfigStatus } from "@/lib/blob";
+import { isValidAssetUrl } from "@/lib/validation";
 import { AdminCard, Field } from "@/components/admin/AdminHelpers";
 
 interface MediaManagerProps {
@@ -21,6 +22,7 @@ interface MediaManagerProps {
   blobStatus: BlobConfigStatus;
   saving: boolean;
   onSaveMediaSlots: (media: MediaSlots) => Promise<void>;
+  onErrorNotice?: (msg: string) => void;
 }
 
 const SLOT_LABELS: Array<{
@@ -45,8 +47,8 @@ const SLOT_LABELS: Array<{
   },
   {
     key: "founderPortraitUrl",
-    label: "Founder Portrait (Advocate Saksham Kaushik)",
-    description: "Used on Homepage, About Us, and Founder Profile.",
+    label: "Founder Portrait",
+    description: "Used on Homepage, About Us, and Team Profile.",
   },
   {
     key: "heroImageUrl",
@@ -71,8 +73,23 @@ export function MediaManager({
   blobStatus,
   saving,
   onSaveMediaSlots,
+  onErrorNotice,
 }: MediaManagerProps) {
   const [media, setMedia] = useState<MediaSlots>(initialMedia);
+
+  const handleSaveSlots = () => {
+    onErrorNotice?.("");
+    for (const slot of SLOT_LABELS) {
+      const val = (media[slot.key] || "").trim();
+      if (val && !isValidAssetUrl(val)) {
+        onErrorNotice?.(
+          `Invalid URL in "${slot.label}". Use a relative /path or http(s) URL.`
+        );
+        return;
+      }
+    }
+    onSaveMediaSlots(media);
+  };
   const [blobs, setBlobs] = useState<CmsMediaRecord[]>(initialBlobs);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -234,7 +251,7 @@ export function MediaManager({
             label="Label / Alt Text (Optional)"
             value={labelInput}
             onChange={setLabelInput}
-            placeholder="e.g. Official Nayayam Logo or Advocate Saksham Kaushik"
+            placeholder="e.g. Official Logo or Founder Portrait"
           />
           <div>
             <label className="block text-[11px] font-medium uppercase tracking-[0.16em] text-navy mb-1.5">
@@ -285,7 +302,7 @@ export function MediaManager({
           <button
             type="button"
             disabled={saving}
-            onClick={() => onSaveMediaSlots(media)}
+            onClick={handleSaveSlots}
             className="inline-flex items-center gap-2 bg-navy px-5 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />

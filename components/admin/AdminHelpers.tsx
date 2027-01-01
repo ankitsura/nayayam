@@ -37,6 +37,7 @@ export function Field({
   placeholder,
   type = "text",
   hint,
+  disabled = false,
 }: {
   label: string;
   value: string;
@@ -44,6 +45,7 @@ export function Field({
   placeholder?: string;
   type?: string;
   hint?: string;
+  disabled?: boolean;
 }) {
   return (
     <div>
@@ -53,9 +55,10 @@ export function Field({
       <input
         type={type}
         value={value}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full border border-navy/20 bg-ivory/35 px-3.5 py-2.5 text-sm text-navy focus:border-gold focus:outline-none"
+        className="w-full border border-navy/20 bg-ivory/35 px-3.5 py-2.5 text-sm text-navy focus:border-gold focus:outline-none disabled:bg-navy/5 disabled:text-muted disabled:cursor-not-allowed"
       />
       {hint && <p className="mt-1 text-[11px] text-muted">{hint}</p>}
     </div>

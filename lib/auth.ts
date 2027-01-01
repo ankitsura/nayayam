@@ -188,7 +188,7 @@ export async function ensureEnvAdminIfConfigured(): Promise<void> {
   await users.insertOne({
     _id: crypto.randomUUID(),
     email: envEmail,
-    name: "Saksham Kaushik",
+    name: "Administrator",
     passwordHash: hash,
     passwordSalt: salt,
     role: "admin",

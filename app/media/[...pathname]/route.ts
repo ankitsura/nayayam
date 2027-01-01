@@ -11,7 +11,12 @@ export async function GET(
       return new Response("Not found", { status: 404 });
     }
 
-    const decodedSegments = segments.map((seg) => decodeURIComponent(seg));
+    let decodedSegments: string[];
+    try {
+      decodedSegments = segments.map((seg) => decodeURIComponent(seg));
+    } catch {
+      return new Response("Invalid pathname encoding", { status: 400 });
+    }
     if (
       decodedSegments.some(
         (seg) => !seg || seg === "." || seg === ".." || seg.includes("..")

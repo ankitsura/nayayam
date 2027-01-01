@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
-import { FIRM } from "@/data/firm";
+import { getSiteContent } from "@/lib/cms";
+import { resolveSiteBaseOrigin } from "@/lib/seo";
 
 export const size = {
   width: 1200,
@@ -8,7 +9,10 @@ export const size = {
 
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const { firm, founder } = await getSiteContent();
+  const host = new URL(resolveSiteBaseOrigin(firm.website)).host;
+
   return new ImageResponse(
     (
       <div
@@ -35,7 +39,7 @@ export default function OpenGraphImage() {
             color: "#B99A62",
           }}
         >
-          <span>{FIRM.tagline}</span>
+          <span>{firm.tagline}</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
@@ -48,7 +52,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.05,
             }}
           >
-            {FIRM.name}
+            {firm.name}
           </div>
           <div
             style={{
@@ -58,8 +62,7 @@ export default function OpenGraphImage() {
               maxWidth: "900px",
             }}
           >
-            Chandigarh-based legal practice engaged in litigation, corporate
-            advisory, statutory compliance and legal research.
+            {firm.heroSupportingText}
           </div>
         </div>
 
@@ -73,8 +76,10 @@ export default function OpenGraphImage() {
             color: "rgba(247, 245, 240, 0.72)",
           }}
         >
-          <span>Advocate {FIRM.founderName}</span>
-          <span style={{ color: "#B99A62" }}>nayayam.in</span>
+          <span>
+            {[founder.designation, founder.name].filter(Boolean).join(" ")}
+          </span>
+          <span style={{ color: "#B99A62" }}>{host}</span>
         </div>
       </div>
     ),

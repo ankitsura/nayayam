@@ -6,6 +6,7 @@ import {
   getAllInsights,
   getCmsInsightBySlug,
   getCmsPracticeAreaBySlug,
+  getSiteContent,
 } from "@/lib/cms";
 import { buildPageMetadata } from "@/lib/seo";
 import { formatDisplayDate } from "@/lib/utils";
@@ -13,6 +14,9 @@ import { PageBanner } from "@/components/shared/PageBanner";
 
 export async function generateStaticParams() {
   const articles = await getAllInsights();
+  if (articles.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
   return articles.map((article) => ({
     slug: article.slug,
   }));
@@ -21,20 +25,27 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/insights/[slug]">) {
   "use cache";
   const { slug } = await props.params;
-  const article = await getCmsInsightBySlug(slug);
+  const [article, site] = await Promise.all([
+    getCmsInsightBySlug(slug),
+    getSiteContent(),
+  ]);
+  const { firm } = site;
+  const brandLabel = firm.brandCase || firm.name;
   if (!article) {
     return buildPageMetadata({
-      title: "Article Not Found | Nayayam Legal Insights",
+      title: `Article Not Found | ${brandLabel} Legal Insights`,
       description: "The requested legal insight could not be located.",
       path: `/insights/${slug}`,
       noIndex: true,
+      firm,
     });
   }
 
   return buildPageMetadata({
-    title: `${article.title} | Nayayam Legal Insights`,
+    title: `${article.title} | ${brandLabel} Legal Insights`,
     description: article.subtitle,
     path: `/insights/${article.slug}`,
+    firm,
   });
 }
 
@@ -67,14 +78,20 @@ async function InsightDetailContent({
   params,
 }: Pick<PageProps<"/insights/[slug]">, "params">) {
   const { slug } = await params;
-  const [article, allArticles] = await Promise.all([
+  if (slug === "__placeholder__") {
+    notFound();
+  }
+  const [article, allArticles, site] = await Promise.all([
     getCmsInsightBySlug(slug),
     getAllInsights(),
+    getSiteContent(),
   ]);
 
   if (!article) {
     notFound();
   }
+
+  const brandLabel = site.firm.brandCase || site.firm.name;
 
   const practiceArea = await getCmsPracticeAreaBySlug(article.practiceAreaSlug);
   const bySlug = new Map(allArticles.map((a) => [a.slug, a]));
@@ -118,7 +135,7 @@ async function InsightDetailContent({
                 </p>
                 <p className="mt-1 leading-relaxed text-amber-900">
                   This page illustrates the structured analytical template used
-                  by Nayayam Legal Insights. Citations, case names and legal
+                  by {brandLabel} Legal Insights. Citations, case names and legal
                   propositions shown here are explicit placeholders and do not
                   represent published legal research.
                 </p>
@@ -341,7 +358,7 @@ async function InsightDetailContent({
                   className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-navy hover:text-gold-accessible"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Back to Nayayam Legal Insights</span>
+                  <span>Back to {brandLabel} Legal Insights</span>
                 </Link>
               </div>
             </div>

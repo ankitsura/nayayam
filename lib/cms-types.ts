@@ -2,6 +2,7 @@ import type { NavItem } from "@/data/firm";
 import type { Qualification, JourneyStage } from "@/data/founder";
 import type { PracticeArea } from "@/data/practice-areas";
 import type { InsightArticle } from "@/data/insights";
+import type { TeamMember } from "@/data/team";
 
 export interface MediaSlots {
   logoOriginalUrl: string;
@@ -82,6 +83,10 @@ export type CmsPracticeArea = PracticeArea & {
 };
 
 export type CmsInsightArticle = InsightArticle & {
+  updatedAt?: string;
+};
+
+export type CmsTeamMember = TeamMember & {
   updatedAt?: string;
 };
 

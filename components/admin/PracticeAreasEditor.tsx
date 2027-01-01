@@ -4,6 +4,14 @@ import { useState } from "react";
 import { Plus, Save, Trash2, ExternalLink } from "lucide-react";
 import type { CmsPracticeArea } from "@/lib/cms-types";
 import {
+  compareOrderIndex,
+  findDuplicateOrderIndex,
+  getNextOrderIndex,
+  isValidSlug,
+  normalizeOrderIndex,
+  slugify,
+} from "@/lib/validation";
+import {
   AdminCard,
   Field,
   TextAreaField,
@@ -52,12 +60,59 @@ export function PracticeAreasEditor({
     setSelectedSlug("NEW");
     setDraft({
       ...EMPTY_AREA,
-      index: String(items.length + 1).padStart(2, "0"),
+      index: getNextOrderIndex(items),
     });
   };
 
+  const duplicateIndexOwner = findDuplicateOrderIndex(
+    items,
+    draft.index,
+    selectedSlug === "NEW" ? undefined : selectedSlug
+  );
+
   const handleSave = async () => {
     onErrorNotice("");
+
+    const trimmedTitle = draft.title.trim();
+    const trimmedIndex = draft.index.trim();
+    const trimmedSlug = draft.slug.trim();
+
+    if (trimmedTitle.length < 2 || trimmedTitle.length > 120) {
+      onErrorNotice("Practice area title must be between 2 and 120 characters.");
+      return;
+    }
+
+    const candidateSlug = trimmedSlug
+      ? selectedSlug === "NEW"
+        ? slugify(trimmedSlug)
+        : trimmedSlug.toLowerCase()
+      : slugify(trimmedTitle);
+    if (!isValidSlug(candidateSlug)) {
+      onErrorNotice(
+        "URL slug must contain lowercase letters, numbers, and hyphens only."
+      );
+      return;
+    }
+
+    if (trimmedIndex) {
+      const normalized = normalizeOrderIndex(trimmedIndex);
+      if (!normalized) {
+        onErrorNotice(
+          "Display order index must be a positive whole number between 1 and 9999 (e.g. 01, 02)."
+        );
+        return;
+      }
+      if (duplicateIndexOwner) {
+        onErrorNotice(
+          `Display order index "${normalized}" is already assigned to "${duplicateIndexOwner.title}". Please choose a different index.`
+        );
+        return;
+      }
+    } else if (selectedSlug !== "NEW") {
+      onErrorNotice("Display order index is required.");
+      return;
+    }
+
     setBusy(true);
     try {
       const isNew = selectedSlug === "NEW";
@@ -81,13 +136,15 @@ export function PracticeAreasEditor({
 
       if (isNew) {
         setItems((prev) =>
-          [...prev, data.item!].sort((a, b) => a.index.localeCompare(b.index))
+          [...prev, data.item!].sort((a, b) =>
+            compareOrderIndex(a, b, a.title, b.title)
+          )
         );
       } else {
         setItems((prev) =>
           prev
             .map((p) => (p.slug === selectedSlug ? data.item! : p))
-            .sort((a, b) => a.index.localeCompare(b.index))
+            .sort((a, b) => compareOrderIndex(a, b, a.title, b.title))
         );
       }
       setSelectedSlug(data.item.slug);
@@ -102,6 +159,13 @@ export function PracticeAreasEditor({
 
   const handleDelete = async () => {
     if (selectedSlug === "NEW") return;
+    if (
+      !window.confirm(
+        `Delete practice area "${draft.title}"? This will remove /practice-areas/${selectedSlug} from the public site.`
+      )
+    ) {
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch(
@@ -226,10 +290,15 @@ export function PracticeAreasEditor({
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Field
-                label="Display Order Index"
+                label="Display Order Index *"
                 value={draft.index}
                 onChange={(index) => setDraft({ ...draft, index })}
                 placeholder="01"
+                hint={
+                  duplicateIndexOwner
+                    ? `Duplicate index: already assigned to ${duplicateIndexOwner.title}.`
+                    : "Unique positive number (e.g. 01, 02)."
+                }
               />
               <Field
                 label="Title *"

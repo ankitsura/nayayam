@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminSession, hasAnyAdminUser } from "@/lib/auth";
+import { getSiteContentDirect } from "@/lib/cms";
 import { resolveOfficialAsset } from "@/lib/assets";
 import { ADMIN_ROBOTS_METADATA } from "@/lib/admin-routes";
 import { AdminLoginClient } from "@/components/admin/AdminLoginClient";
@@ -45,12 +46,22 @@ async function AdminLoginGate() {
     );
   }
 
+  const site = await getSiteContentDirect().catch(() => null);
+  const logoFromCms =
+    site?.media.monogramUrl?.trim() || site?.media.logoOriginalUrl?.trim() || null;
+
   return (
     <AdminLoginClient
       hasAdmin={hasAdmin}
       logoUrl={
-        resolveOfficialAsset("monogram") ?? resolveOfficialAsset("logoOriginal")
+        logoFromCms ??
+        resolveOfficialAsset("monogram") ??
+        resolveOfficialAsset("logoOriginal")
       }
+      firmName={site?.firm.name || ""}
+      tagline={site?.firm.tagline || ""}
+      founderName={site?.founder.name || ""}
+      contactEmail={site?.firm.contact.email || ""}
     />
   );
 }

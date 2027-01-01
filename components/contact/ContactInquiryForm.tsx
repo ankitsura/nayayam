@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Mail, CheckCircle2, ShieldAlert, Loader2 } from "lucide-react";
-import { FIRM } from "@/data/firm";
+import { isValidEmail, isValidPhone } from "@/lib/validation";
 
 interface ContactInquiryFormProps {
   contactEmail?: string;
@@ -19,10 +19,10 @@ interface SubmissionReceipt {
 }
 
 export function ContactInquiryForm({
-  contactEmail = FIRM.contact.email,
-  phoneDisplay = FIRM.contact.phoneDisplay,
-  phoneHref = FIRM.contact.phoneHref,
-  website = FIRM.website,
+  contactEmail = "",
+  phoneDisplay = "",
+  phoneHref = "",
+  website = "",
 }: ContactInquiryFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -43,8 +43,27 @@ export function ContactInquiryForm({
     const trimmedPhone = phone.trim();
     const trimmedMessage = message.trim();
 
-    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
-      setError("Please complete your name, email address and brief message.");
+    if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 120) {
+      setError("Please provide a valid full name (2 to 120 characters).");
+      return;
+    }
+
+    if (!isValidEmail(trimmedEmail)) {
+      setError("Please provide a valid email address.");
+      return;
+    }
+
+    if (trimmedPhone && !isValidPhone(trimmedPhone)) {
+      setError(
+        "Please provide a valid telephone number (6 to 16 digits) or leave it blank."
+      );
+      return;
+    }
+
+    if (trimmedMessage.length < 5 || trimmedMessage.length > 5000) {
+      setError(
+        "Please provide a brief inquiry summary between 5 and 5000 characters."
+      );
       return;
     }
 
@@ -139,27 +158,41 @@ export function ContactInquiryForm({
               .
             </>
           )}{" "}
-          For urgent correspondence, you may also write directly to{" "}
-          <a
-            href={`mailto:${contactEmail}`}
-            className="text-navy underline underline-offset-4"
-          >
-            {contactEmail}
-          </a>{" "}
-          or call{" "}
-          <a
-            href={phoneHref}
-            className="text-navy underline underline-offset-4"
-          >
-            {phoneDisplay}
-          </a>
-          .
+          {(contactEmail || (phoneDisplay && phoneHref)) && (
+            <>
+              For urgent correspondence, you may also{" "}
+              {contactEmail && (
+                <>
+                  write directly to{" "}
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="text-navy underline underline-offset-4"
+                  >
+                    {contactEmail}
+                  </a>
+                </>
+              )}
+              {contactEmail && phoneDisplay && phoneHref ? " or " : null}
+              {phoneDisplay && phoneHref && (
+                <>
+                  call{" "}
+                  <a
+                    href={phoneHref}
+                    className="text-navy underline underline-offset-4"
+                  >
+                    {phoneDisplay}
+                  </a>
+                </>
+              )}
+              .
+            </>
+          )}
         </p>
 
         <p className="text-xs leading-relaxed text-muted border-t border-navy/10 pt-4">
-          Submitted via {website}. Please note that recording an inquiry is for
-          informational correspondence only and does not establish an
-          advocate-client relationship.
+          {website ? `Submitted via ${website}. ` : ""}Please note that recording
+          an inquiry is for informational correspondence only and does not
+          establish an advocate-client relationship.
         </p>
 
         <div className="flex flex-wrap gap-4 pt-1">
@@ -170,13 +203,15 @@ export function ContactInquiryForm({
           >
             Submit Another Inquiry
           </button>
-          <a
-            href={`mailto:${contactEmail}`}
-            className="inline-flex items-center gap-2 border border-navy/25 px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-navy hover:border-navy transition-colors"
-          >
-            <Mail className="h-4 w-4" />
-            <span>Email Directly</span>
-          </a>
+          {contactEmail && (
+            <a
+              href={`mailto:${contactEmail}`}
+              className="inline-flex items-center gap-2 border border-navy/25 px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-navy hover:border-navy transition-colors"
+            >
+              <Mail className="h-4 w-4" />
+              <span>Email Directly</span>
+            </a>
+          )}
         </div>
       </div>
     );

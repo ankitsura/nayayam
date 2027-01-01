@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Save, Trash2, ExternalLink } from "lucide-react";
 import { INSIGHT_CATEGORIES, type InsightCategory } from "@/data/insights";
 import type { CmsInsightArticle, CmsPracticeArea } from "@/lib/cms-types";
+import { isValidIsoDate, isValidSlug, slugify } from "@/lib/validation";
 import {
   AdminCard,
   Field,
@@ -14,23 +15,32 @@ import {
 interface InsightsEditorProps {
   initialItems: CmsInsightArticle[];
   practiceAreas: CmsPracticeArea[];
+  defaultAuthor?: string;
+  defaultAuthorDesignation?: string;
   onRefreshNotice: (msg: string) => void;
   onErrorNotice: (msg: string) => void;
 }
 
-function makeEmptyInsight(publicationDate = "2026-12-27"): CmsInsightArticle {
+function makeEmptyInsight(
+  defaults: {
+    author?: string;
+    authorDesignation?: string;
+    practiceAreaSlug?: string;
+    publicationDate?: string;
+  } = {}
+): CmsInsightArticle {
   return {
     slug: "",
     isSampleTemplate: false,
     sampleLabel: "SAMPLE DEMONSTRATION TEMPLATE — NOT GENUINE LEGAL RESEARCH",
     title: "",
     subtitle: "",
-    author: "Saksham Kaushik",
-    authorDesignation: "Advocate | Founder, Nayayam",
-    publicationDate,
+    author: defaults.author || "",
+    authorDesignation: defaults.authorDesignation || "",
+    publicationDate: defaults.publicationDate || "2026-12-27",
     readingTime: "5 min read",
     category: "Legal Commentary",
-    practiceAreaSlug: "litigation",
+    practiceAreaSlug: defaults.practiceAreaSlug || "",
     relevantStatute: "",
     caseName: "",
     citation: "",
@@ -50,15 +60,23 @@ function makeEmptyInsight(publicationDate = "2026-12-27"): CmsInsightArticle {
 export function InsightsEditor({
   initialItems,
   practiceAreas,
+  defaultAuthor = "",
+  defaultAuthorDesignation = "",
   onRefreshNotice,
   onErrorNotice,
 }: InsightsEditorProps) {
+  const defaultPracticeSlug = practiceAreas[0]?.slug ?? "";
   const [items, setItems] = useState<CmsInsightArticle[]>(initialItems);
   const [selectedSlug, setSelectedSlug] = useState<string | "NEW">(
     initialItems[0]?.slug ?? "NEW"
   );
   const [draft, setDraft] = useState<CmsInsightArticle>(
-    initialItems[0] ?? makeEmptyInsight()
+    initialItems[0] ??
+      makeEmptyInsight({
+        author: defaultAuthor,
+        authorDesignation: defaultAuthorDesignation,
+        practiceAreaSlug: defaultPracticeSlug,
+      })
   );
   const [busy, setBusy] = useState(false);
 
@@ -69,11 +87,45 @@ export function InsightsEditor({
 
   const startNew = () => {
     setSelectedSlug("NEW");
-    setDraft(makeEmptyInsight(new Date().toISOString().slice(0, 10)));
+    setDraft(
+      makeEmptyInsight({
+        author: defaultAuthor,
+        authorDesignation: defaultAuthorDesignation,
+        practiceAreaSlug: defaultPracticeSlug,
+        publicationDate: new Date().toISOString().slice(0, 10),
+      })
+    );
   };
 
   const handleSave = async () => {
     onErrorNotice("");
+
+    const trimmedTitle = draft.title.trim();
+    const trimmedSlug = draft.slug.trim();
+    const pubDate = draft.publicationDate.trim();
+
+    if (trimmedTitle.length < 3 || trimmedTitle.length > 220) {
+      onErrorNotice("Article title must be between 3 and 220 characters.");
+      return;
+    }
+    const candidateSlug = trimmedSlug
+      ? selectedSlug === "NEW"
+        ? slugify(trimmedSlug)
+        : trimmedSlug.toLowerCase()
+      : slugify(trimmedTitle);
+    if (!isValidSlug(candidateSlug)) {
+      onErrorNotice(
+        "URL slug must contain lowercase letters, numbers, and hyphens only."
+      );
+      return;
+    }
+    if (!isValidIsoDate(pubDate)) {
+      onErrorNotice(
+        "Publication date must be a valid calendar date (YYYY-MM-DD)."
+      );
+      return;
+    }
+
     setBusy(true);
     try {
       const isNew = selectedSlug === "NEW";
@@ -114,6 +166,13 @@ export function InsightsEditor({
 
   const handleDelete = async () => {
     if (selectedSlug === "NEW") return;
+    if (
+      !window.confirm(
+        `Delete insight article "${draft.title}"? This removes /insights/${selectedSlug} from the website.`
+      )
+    ) {
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch(

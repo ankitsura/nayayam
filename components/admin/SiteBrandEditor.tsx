@@ -4,6 +4,12 @@ import { useState } from "react";
 import { Plus, Trash2, Save } from "lucide-react";
 import type { SiteContentDocument } from "@/lib/cms-types";
 import {
+  isValidEmail,
+  isValidHttpUrl,
+  isValidPhone,
+  isValidSafeHref,
+} from "@/lib/validation";
+import {
   AdminCard,
   Field,
   TextAreaField,
@@ -14,14 +20,47 @@ interface SiteBrandEditorProps {
   site: SiteContentDocument;
   saving: boolean;
   onSaveFirm: (firm: SiteContentDocument["firm"]) => Promise<void>;
+  onErrorNotice?: (msg: string) => void;
 }
 
 export function SiteBrandEditor({
   site,
   saving,
   onSaveFirm,
+  onErrorNotice,
 }: SiteBrandEditorProps) {
   const [firm, setFirm] = useState<SiteContentDocument["firm"]>(site.firm);
+
+  const handleSave = () => {
+    onErrorNotice?.("");
+    if (!firm.name.trim() || !firm.brandCase.trim() || !firm.tagline.trim()) {
+      onErrorNotice?.("Firm name, prose brand name, and tagline are required.");
+      return;
+    }
+    if (!isValidHttpUrl(firm.website)) {
+      onErrorNotice?.("Canonical website URL must be a valid http(s) URL.");
+      return;
+    }
+    if (!isValidEmail(firm.contact.email)) {
+      onErrorNotice?.("Official contact email address is invalid.");
+      return;
+    }
+    if (!isValidPhone(firm.contact.phoneDisplay)) {
+      onErrorNotice?.(
+        "Telephone must contain 6 to 16 digits with valid phone characters."
+      );
+      return;
+    }
+    for (const nav of firm.navigation) {
+      if (!nav.label.trim() || !isValidSafeHref(nav.href)) {
+        onErrorNotice?.(
+          `Navigation link "${nav.label || "(empty)"}" requires a label and safe /route or http(s) URL.`
+        );
+        return;
+      }
+    }
+    onSaveFirm(firm);
+  };
 
   return (
     <div className="space-y-8">
@@ -32,7 +71,7 @@ export function SiteBrandEditor({
           <button
             type="button"
             disabled={saving}
-            onClick={() => onSaveFirm(firm)}
+            onClick={handleSave}
             className="inline-flex items-center gap-2 bg-navy px-5 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
@@ -296,7 +335,7 @@ export function SiteBrandEditor({
             <button
               type="button"
               disabled={saving}
-              onClick={() => onSaveFirm(firm)}
+              onClick={handleSave}
               className="inline-flex items-center gap-2 bg-navy px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated disabled:opacity-50 cursor-pointer"
             >
               <Save className="h-3.5 w-3.5" />

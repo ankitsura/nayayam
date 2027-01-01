@@ -17,19 +17,46 @@ interface AboutFounderEditorProps {
     about: SiteContentDocument["about"];
     founder: SiteContentDocument["founder"];
   }) => Promise<void>;
+  onErrorNotice?: (msg: string) => void;
 }
 
 export function AboutFounderEditor({
   site,
   saving,
   onSaveAboutAndFounder,
+  onErrorNotice,
 }: AboutFounderEditorProps) {
   const [about, setAbout] = useState<SiteContentDocument["about"]>(site.about);
   const [founder, setFounder] = useState<SiteContentDocument["founder"]>(
     site.founder
   );
 
-  const handleSave = () => onSaveAboutAndFounder({ about, founder });
+  const handleSave = () => {
+    onErrorNotice?.("");
+    if (about.sections.some((sec) => !sec.title.trim())) {
+      onErrorNotice?.("Every About Us section must have a title.");
+      return;
+    }
+    if (
+      !founder.name.trim() ||
+      !founder.designation.trim() ||
+      !founder.roleTitle.trim()
+    ) {
+      onErrorNotice?.(
+        "Founder name, designation, and role title are required."
+      );
+      return;
+    }
+    if (founder.qualifications.some((q) => !q.degree.trim())) {
+      onErrorNotice?.("Each academic qualification requires a degree title.");
+      return;
+    }
+    if (founder.journeyTimeline.some((j) => !j.title.trim())) {
+      onErrorNotice?.("Each progression milestone requires a title.");
+      return;
+    }
+    onSaveAboutAndFounder({ about, founder });
+  };
 
   return (
     <div className="space-y-8">
@@ -164,7 +191,7 @@ export function AboutFounderEditor({
 
       <AdminCard
         title="Founder Profile Content"
-        subtitle="Manage Saksham Kaushik's biography, qualifications and milestone timeline on /founder and Homepage."
+        subtitle="Manage the Founder's biography, qualifications and milestone timeline shown on Homepage and /team."
       >
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

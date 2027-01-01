@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { FIRM } from "@/data/firm";
 
 const STORAGE_KEY = "nayayam_bci_notice_acknowledged";
 const EVENT_NAME = "nayayam-bci-change";
@@ -33,7 +32,7 @@ interface BciDisclaimerModalProps {
 }
 
 export function BciDisclaimerModal({
-  paragraphs = [...FIRM.disclaimerParagraphs],
+  paragraphs = [],
 }: BciDisclaimerModalProps) {
   const acknowledged = useSyncExternalStore(
     subscribe,
@@ -50,7 +49,7 @@ export function BciDisclaimerModal({
     }
   };
 
-  if (acknowledged) return null;
+  if (acknowledged || paragraphs.length === 0) return null;
 
   return (
     <div

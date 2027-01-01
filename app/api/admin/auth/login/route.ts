@@ -5,23 +5,26 @@ import {
   verifyPassword,
   type AdminUserDoc,
 } from "@/lib/auth";
+import { parseJsonBody } from "@/lib/api-validation";
+import { isValidEmail } from "@/lib/validation";
 import { getDb } from "@/lib/mongodb";
 
 export async function POST(request: Request) {
+  const parsed = await parseJsonBody<{ email?: string; password?: string }>(
+    request
+  );
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
+
   try {
     await ensureEnvAdminIfConfigured();
-
-    const body = (await request.json()) as {
-      email?: string;
-      password?: string;
-    };
 
     const email = body.email?.trim().toLowerCase() || "";
     const password = body.password || "";
 
-    if (!email || !password) {
+    if (!isValidEmail(email) || !password || password.length > 128) {
       return NextResponse.json(
-        { error: "Email and password are required." },
+        { error: "Valid email and password are required." },
         { status: 400 }
       );
     }

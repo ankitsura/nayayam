@@ -120,7 +120,7 @@ export function SiteHeader({
         {/* Desktop Nav */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-8"
+          className="hidden lg:flex items-center gap-5 xl:gap-8"
         >
           {navigation.map((item) => {
             const isActive =
@@ -139,7 +139,7 @@ export function SiteHeader({
                   <Link
                     href={item.href}
                     className={cn(
-                      "inline-flex items-center gap-1.5 py-2 text-[13px] font-medium uppercase tracking-[0.14em] transition-colors",
+                      "inline-flex items-center gap-1.5 py-2 text-[13px] font-medium uppercase tracking-[0.14em] whitespace-nowrap transition-colors",
                       isActive
                         ? "text-gold"
                         : "text-ivory/85 hover:text-gold"
@@ -202,7 +202,7 @@ export function SiteHeader({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative py-2 text-[13px] font-medium uppercase tracking-[0.14em] transition-colors",
+                  "relative py-2 text-[13px] font-medium uppercase tracking-[0.14em] whitespace-nowrap transition-colors",
                   isActive ? "text-gold" : "text-ivory/85 hover:text-gold"
                 )}
               >

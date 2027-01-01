@@ -5,6 +5,8 @@ import {
   listMediaBlobs,
   uploadMediaToBlob,
 } from "@/lib/blob";
+import { parseJsonBody } from "@/lib/api-validation";
+import { isValidAssetUrl } from "@/lib/validation";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -62,10 +64,10 @@ export async function POST(request: Request) {
       );
     }
 
-    if (file.type && !ALLOWED_IMAGE_TYPES.has(file.type)) {
+    if (!file.type || !ALLOWED_IMAGE_TYPES.has(file.type)) {
       return NextResponse.json(
         {
-          error: `Unsupported file type "${file.type}". Upload JPEG, PNG, WEBP, AVIF, SVG or PDF.`,
+          error: `Unsupported or missing file MIME type "${file.type || "unknown"}". Upload JPEG, PNG, WEBP, AVIF, SVG or PDF.`,
         },
         { status: 400 }
       );
@@ -87,12 +89,14 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const parsed = await parseJsonBody<{ url?: string }>(request);
+  if (!parsed.ok) return parsed.response;
+
   try {
-    const body = (await request.json()) as { url?: string };
-    const url = body.url?.trim();
-    if (!url) {
+    const url = parsed.data.url?.trim();
+    if (!url || !isValidAssetUrl(url)) {
       return NextResponse.json(
-        { error: "Blob URL is required." },
+        { error: "A valid Blob URL is required." },
         { status: 400 }
       );
     }

@@ -6,6 +6,7 @@ import type {
   CmsPracticeArea,
   CmsInsightArticle,
   CmsMediaRecord,
+  CmsTeamMember,
   CmsEnquiry,
   MediaSlots,
 } from "@/lib/cms-types";
@@ -14,6 +15,7 @@ import type { SmtpConfigStatus } from "@/lib/mail";
 import type { AdminSectionId } from "@/lib/admin-routes";
 import { useAdminShell } from "@/components/admin/AdminShell";
 import { EnquiriesManager } from "@/components/admin/EnquiriesManager";
+import { TeamManager } from "@/components/admin/TeamManager";
 import { SiteBrandEditor } from "@/components/admin/SiteBrandEditor";
 import { MediaManager } from "@/components/admin/MediaManager";
 import { AboutFounderEditor } from "@/components/admin/AboutFounderEditor";
@@ -27,6 +29,7 @@ interface AdminSectionContentProps {
   initialInsights?: CmsInsightArticle[];
   initialMediaBlobs?: CmsMediaRecord[];
   blobStatus: BlobConfigStatus;
+  initialTeamMembers?: CmsTeamMember[];
   initialEnquiries?: CmsEnquiry[];
   enquirySummary?: { total: number; newCount: number };
   smtpStatus: SmtpConfigStatus;
@@ -38,6 +41,7 @@ export function AdminSectionContent({
   initialInsights = [],
   initialMediaBlobs = [],
   blobStatus,
+  initialTeamMembers = [],
   initialEnquiries = [],
   enquirySummary = { total: 0, newCount: 0 },
   smtpStatus,
@@ -144,6 +148,12 @@ export function AdminSectionContent({
             >
               Publish Legal Insight
             </Link>
+            <Link
+              href="/admin/team"
+              className="border border-navy/25 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-navy hover:border-navy"
+            >
+              Manage Team ({initialTeamMembers.length})
+            </Link>
           </div>
         </div>
       </div>
@@ -175,6 +185,7 @@ export function AdminSectionContent({
             "Saved brand, contact, navigation and disclaimer settings."
           )
         }
+        onErrorNotice={showError}
       />
     );
   }
@@ -189,6 +200,7 @@ export function AdminSectionContent({
         onSaveMediaSlots={(media: MediaSlots) =>
           saveSitePatch({ media }, "Saved media slot assignments across website.")
         }
+        onErrorNotice={showError}
       />
     );
   }
@@ -204,6 +216,23 @@ export function AdminSectionContent({
             "Saved About Us and Founder Profile updates."
           )
         }
+        onErrorNotice={showError}
+      />
+    );
+  }
+
+  if (section === "team") {
+    return (
+      <TeamManager
+        initialItems={initialTeamMembers}
+        practiceAreas={initialPracticeAreas}
+        mediaBlobs={initialMediaBlobs}
+        blobStatus={blobStatus}
+        onRefreshNotice={(msg) => {
+          showNotice(msg);
+          router.refresh();
+        }}
+        onErrorNotice={showError}
       />
     );
   }
@@ -226,6 +255,8 @@ export function AdminSectionContent({
       <InsightsEditor
         initialItems={initialInsights}
         practiceAreas={initialPracticeAreas}
+        defaultAuthor={site.founder.name}
+        defaultAuthorDesignation={site.founder.roleTitle}
         onRefreshNotice={(msg) => {
           showNotice(msg);
           router.refresh();

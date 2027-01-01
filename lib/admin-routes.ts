@@ -6,6 +6,7 @@ export type AdminSectionId =
   | "site"
   | "media"
   | "about-founder"
+  | "team"
   | "practice-areas"
   | "insights"
   | "legal-security";
@@ -53,6 +54,13 @@ export const ADMIN_SECTIONS: readonly AdminSectionMeta[] = [
     label: "About Us & Founder",
     title: "About Us & Founder | Admin | Nayayam",
     description: "Manage About Us pillars and Founder profile information.",
+  },
+  {
+    id: "team",
+    href: "/admin/team",
+    label: "Team",
+    title: "Team | Admin | Nayayam",
+    description: "Manage team profiles, portraits, practice areas and intros.",
   },
   {
     id: "practice-areas",

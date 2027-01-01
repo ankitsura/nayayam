@@ -5,12 +5,16 @@ import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import {
   getAllPracticeAreas,
   getCmsPracticeAreaBySlug,
+  getSiteContent,
 } from "@/lib/cms";
 import { buildPageMetadata } from "@/lib/seo";
 import { PageBanner } from "@/components/shared/PageBanner";
 
 export async function generateStaticParams() {
   const areas = await getAllPracticeAreas();
+  if (areas.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
   return areas.map((area) => ({
     slug: area.slug,
   }));
@@ -21,20 +25,29 @@ export async function generateMetadata(
 ) {
   "use cache";
   const { slug } = await props.params;
-  const area = await getCmsPracticeAreaBySlug(slug);
+  const [area, site] = await Promise.all([
+    getCmsPracticeAreaBySlug(slug),
+    getSiteContent(),
+  ]);
+  const { firm } = site;
+  const brandLabel = firm.brandCase || firm.name;
   if (!area) {
     return buildPageMetadata({
-      title: "Practice Area Not Found | Nayayam",
+      title: `Practice Area Not Found | ${brandLabel}`,
       description: "The requested practice area page could not be located.",
       path: `/practice-areas/${slug}`,
       noIndex: true,
+      firm,
     });
   }
 
   return buildPageMetadata({
-    title: `${area.title} | Nayayam`,
-    description: `${area.summary} Legal practice in Chandigarh, India.`,
+    title: `${area.title} | ${brandLabel}`,
+    description: firm.headquarters
+      ? `${area.summary} Legal practice in ${firm.headquarters}.`
+      : area.summary,
     path: `/practice-areas/${area.slug}`,
+    firm,
   });
 }
 
@@ -82,14 +95,21 @@ async function PracticeAreaContent({
   params,
 }: Pick<PageProps<"/practice-areas/[slug]">, "params">) {
   const { slug } = await params;
-  const [area, allAreas] = await Promise.all([
+  if (slug === "__placeholder__") {
+    notFound();
+  }
+  const [area, allAreas, site] = await Promise.all([
     getCmsPracticeAreaBySlug(slug),
     getAllPracticeAreas(),
+    getSiteContent(),
   ]);
 
   if (!area) {
     notFound();
   }
+
+  const { firm } = site;
+  const brandLabel = firm.brandCase || firm.name;
 
   const bySlug = new Map(allAreas.map((a) => [a.slug, a]));
   const relatedAreas = area.relatedSlugs
@@ -198,7 +218,7 @@ async function PracticeAreaContent({
                   Chambers Correspondence
                 </p>
                 <h3 className="font-serif text-2xl text-ivory">
-                  Contact Nayayam
+                  Contact {brandLabel}
                 </h3>
                 <p className="text-xs leading-relaxed text-ivory/75">
                   For factual inquiries or chamber appointments relating to this

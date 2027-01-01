@@ -1,6 +1,4 @@
 import Image from "next/image";
-import { FIRM } from "@/data/firm";
-import { FOUNDER } from "@/data/founder";
 import { resolveOfficialAsset } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +27,8 @@ export function BrandLogo({
   logoOriginalUrl,
   logoTransparentUrl,
   monogramUrl,
-  firmName = FIRM.name,
-  tagline = FIRM.tagline,
+  firmName = "",
+  tagline = "",
 }: BrandLogoProps) {
   const localTransparent = resolveOfficialAsset("logoTransparent");
   const localOriginal = resolveOfficialAsset("logoOriginal");
@@ -177,24 +175,45 @@ interface FounderPortraitProps {
   location?: string;
 }
 
-/**
- * Renders the uploaded portrait URL from CMS/Vercel Blob or /public/images/saksham-kaushik.webp,
- * or an explicit editorial placeholder frame.
- */
-export function FounderPortrait({
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "NY";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+interface PortraitFrameProps {
+  className?: string;
+  priority?: boolean;
+  compact?: boolean;
+  imageSrc: string | null;
+  alt: string;
+  sizes?: string;
+  eyebrowLeft: string;
+  eyebrowRight: string;
+  name: string;
+  roleTitle: string;
+  uploadHint: string;
+  firmName: string;
+  location: string;
+}
+
+function PortraitFrame({
   className,
   priority = false,
-  portraitUrl,
-  founderName = FOUNDER.name,
-  founderRole = FOUNDER.roleTitle,
-  founderDesignation = FOUNDER.designation,
-  firmName = FIRM.name,
-  location = FIRM.headquarters,
-}: FounderPortraitProps) {
-  const localPortrait = resolveOfficialAsset("founderPortrait");
-  const resolvedSrc = portraitUrl?.trim() || localPortrait;
-
-  if (resolvedSrc) {
+  compact = false,
+  imageSrc,
+  alt,
+  sizes = "(max-width: 768px) 100vw, 440px",
+  eyebrowLeft,
+  eyebrowRight,
+  name,
+  roleTitle,
+  uploadHint,
+  firmName,
+  location,
+}: PortraitFrameProps) {
+  if (imageSrc) {
     return (
       <div
         className={cn(
@@ -203,10 +222,10 @@ export function FounderPortrait({
         )}
       >
         <Image
-          src={resolvedSrc}
-          alt={`${founderName}, ${founderRole}`}
+          src={imageSrc}
+          alt={alt}
           fill
-          sizes="(max-width: 768px) 100vw, 440px"
+          sizes={sizes}
           className="object-cover object-top"
           priority={priority}
         />
@@ -214,40 +233,66 @@ export function FounderPortrait({
     );
   }
 
+  if (compact) {
+    return (
+      <div
+        className={cn(
+          "relative aspect-[4/5] w-full overflow-hidden border border-gold/35 bg-navy p-3 flex flex-col items-center justify-center text-center text-ivory",
+          className
+        )}
+        role="img"
+        aria-label={`Portrait placeholder for ${name}, ${roleTitle}`}
+      >
+        <div
+          className="pointer-events-none absolute inset-2 border border-gold/20"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center border border-gold/40 bg-navy-elevated">
+          <span className="font-serif text-base sm:text-lg text-gold">
+            {getInitials(name)}
+          </span>
+        </div>
+        <p className="relative z-10 mt-2.5 text-[9px] uppercase tracking-[0.16em] text-ivory/60">
+          Portrait Pending
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
-        "relative aspect-[4/5] w-full overflow-hidden border border-gold/40 bg-navy p-8 flex flex-col justify-between text-ivory",
+        "relative aspect-[4/5] w-full overflow-hidden border border-gold/40 bg-navy p-6 sm:p-8 flex flex-col justify-between text-ivory",
         className
       )}
       role="img"
-      aria-label={`Portrait placeholder for ${founderName}, ${founderRole}`}
+      aria-label={`Portrait placeholder for ${name}, ${roleTitle}`}
     >
       <div
         className="pointer-events-none absolute inset-4 border border-gold/20"
         aria-hidden="true"
       />
-      <div className="relative z-10 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-gold">
-        <span>Founder Portrait</span>
-        <span>{founderDesignation}</span>
+      <div className="relative z-10 flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.2em] text-gold">
+        <span>{eyebrowLeft}</span>
+        <span className="truncate">{eyebrowRight}</span>
       </div>
 
       <div className="relative z-10 my-auto text-center px-3">
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center border border-gold/40 bg-navy-elevated">
-          <span className="font-serif text-2xl text-gold">SK</span>
+          <span className="font-serif text-2xl text-gold">
+            {getInitials(name)}
+          </span>
         </div>
-        <p className="font-serif text-2xl text-ivory tracking-wide">
-          {founderName}
-        </p>
+        <p className="font-serif text-2xl text-ivory tracking-wide">{name}</p>
         <p className="mt-1 text-xs uppercase tracking-[0.18em] text-gold">
-          {founderRole}
+          {roleTitle}
         </p>
         <div className="mx-auto mt-6 max-w-[260px] border border-dashed border-gold/35 bg-navy-elevated/70 px-3 py-2.5">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ivory/85">
             Authentic Photograph Pending
           </p>
           <p className="mt-1 font-mono text-[10px] text-ivory/65 break-all">
-            Upload in /admin Media Manager
+            {uploadHint}
           </p>
         </div>
       </div>
@@ -257,5 +302,85 @@ export function FounderPortrait({
         <span>{location}</span>
       </div>
     </div>
+  );
+}
+
+/**
+ * Renders the uploaded portrait URL from CMS/Vercel Blob or /public/images/saksham-kaushik.webp,
+ * or an explicit editorial placeholder frame.
+ */
+export function FounderPortrait({
+  className,
+  priority = false,
+  portraitUrl,
+  founderName = "",
+  founderRole = "",
+  founderDesignation = "",
+  firmName = "",
+  location = "",
+}: FounderPortraitProps) {
+  const localPortrait = resolveOfficialAsset("founderPortrait");
+  const resolvedSrc = portraitUrl?.trim() || localPortrait;
+
+  return (
+    <PortraitFrame
+      className={className}
+      priority={priority}
+      imageSrc={resolvedSrc}
+      alt={`${founderName}, ${founderRole}`}
+      eyebrowLeft="Founder Portrait"
+      eyebrowRight={founderDesignation}
+      name={founderName}
+      roleTitle={founderRole}
+      uploadHint="Upload in /admin/media"
+      firmName={firmName}
+      location={location}
+    />
+  );
+}
+
+interface TeamMemberPortraitProps {
+  name: string;
+  title: string;
+  photoUrl?: string;
+  fallbackPhotoUrl?: string;
+  firmName?: string;
+  location?: string;
+  sizes?: string;
+  compact?: boolean;
+  className?: string;
+}
+
+/**
+ * Renders a team member portrait photograph or a matching Navy & Gold monogram card.
+ */
+export function TeamMemberPortrait({
+  name,
+  title,
+  photoUrl,
+  fallbackPhotoUrl,
+  firmName = "",
+  location = "",
+  sizes = "(max-width: 768px) 100vw, 380px",
+  compact = false,
+  className,
+}: TeamMemberPortraitProps) {
+  const resolvedSrc = photoUrl?.trim() || fallbackPhotoUrl?.trim() || null;
+
+  return (
+    <PortraitFrame
+      className={className}
+      compact={compact}
+      imageSrc={resolvedSrc}
+      alt={`${name} — ${title}`}
+      sizes={sizes}
+      eyebrowLeft="Legal Team"
+      eyebrowRight={title}
+      name={name}
+      roleTitle={title}
+      uploadHint="Upload in /admin/team"
+      firmName={firmName}
+      location={location}
+    />
   );
 }

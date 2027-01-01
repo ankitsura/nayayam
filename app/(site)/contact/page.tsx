@@ -4,12 +4,27 @@ import { buildPageMetadata } from "@/lib/seo";
 import { PageBanner } from "@/components/shared/PageBanner";
 import { ContactInquiryForm } from "@/components/contact/ContactInquiryForm";
 
-export const metadata = buildPageMetadata({
-  title: "Contact | Nayayam — Chandigarh Chambers",
-  description:
-    "Contact Nayayam at 545, Sukhna Enclave, Chandigarh – 160103, India. Telephone: +91 8396990225. Email: info@nayayam.in.",
-  path: "/contact",
-});
+export async function generateMetadata() {
+  const { firm } = await getSiteContent();
+  const brandLabel = firm.brandCase || firm.name;
+  const parts = [
+    firm.officeAddress.full ? `Contact ${brandLabel} at ${firm.officeAddress.full}.` : "",
+    firm.contact.phoneDisplay ? `Telephone: ${firm.contact.phoneDisplay}.` : "",
+    firm.contact.email ? `Email: ${firm.contact.email}.` : "",
+  ].filter(Boolean);
+
+  return buildPageMetadata({
+    title: [
+      "Contact",
+      firm.headquarters ? `${brandLabel} — ${firm.headquarters}` : brandLabel,
+    ]
+      .filter(Boolean)
+      .join(" | "),
+    description: parts.join(" "),
+    path: "/contact",
+    firm,
+  });
+}
 
 export default async function ContactPage() {
   const { firm, founder } = await getSiteContent();

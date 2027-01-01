@@ -1,15 +1,13 @@
 import "server-only";
 
 import { cacheLife, cacheTag, io } from "next/cache";
-import { FIRM, ABOUT_CONTENT } from "@/data/firm";
-import { FOUNDER } from "@/data/founder";
-import { PRACTICE_AREAS } from "@/data/practice-areas";
-import { INSIGHTS } from "@/data/insights";
 import { getDb } from "@/lib/mongodb";
+import { compareOrderIndex } from "@/lib/validation";
 import type {
   SiteContentDocument,
   CmsPracticeArea,
   CmsInsightArticle,
+  CmsTeamMember,
 } from "@/lib/cms-types";
 
 export const CMS_TAGS = {
@@ -17,126 +15,67 @@ export const CMS_TAGS = {
   site: "cms-site",
   practiceAreas: "cms-practice-areas",
   insights: "cms-insights",
+  team: "cms-team",
 } as const;
 
-export function getDefaultSiteContent(): SiteContentDocument {
+export function getEmptySiteContent(): SiteContentDocument {
   return {
     firm: {
-      name: FIRM.name,
-      brandCase: FIRM.brandCase,
-      tagline: FIRM.tagline,
-      website: FIRM.website,
-      headquarters: FIRM.headquarters,
-      officeAddress: { ...FIRM.officeAddress },
-      contact: { ...FIRM.contact },
-      founderName: FIRM.founderName,
-      founderDesignation: FIRM.founderDesignation,
-      heroSupportingText: FIRM.heroSupportingText,
-      heroAdditionalLine: FIRM.heroAdditionalLine,
-      introHeading: FIRM.introHeading,
-      introBody: FIRM.introBody,
-      navigation: [...FIRM.navigation],
-      legalLinks: [...FIRM.legalLinks],
-      disclaimerParagraphs: [...FIRM.disclaimerParagraphs],
-      bciComplianceNotice: FIRM.bciComplianceNotice,
+      name: "",
+      brandCase: "",
+      tagline: "",
+      website: "",
+      headquarters: "",
+      officeAddress: {
+        line1: "",
+        line2: "",
+        country: "",
+        full: "",
+      },
+      contact: {
+        email: "",
+        phoneDisplay: "",
+        phoneHref: "",
+        emailHref: "",
+      },
+      founderName: "",
+      founderDesignation: "",
+      heroSupportingText: "",
+      heroAdditionalLine: "",
+      introHeading: "",
+      introBody: "",
+      navigation: [],
+      legalLinks: [],
+      disclaimerParagraphs: [],
+      bciComplianceNotice: "",
     },
     about: {
-      lead: [...ABOUT_CONTENT.lead],
-      sections: ABOUT_CONTENT.sections.map((s) => ({
-        index: s.index,
-        id: s.id,
-        title: s.title,
-        subtitle: s.subtitle,
-        paragraphs: [...s.paragraphs],
-      })),
+      lead: [],
+      sections: [],
     },
     founder: {
-      name: FOUNDER.name,
-      designation: FOUNDER.designation,
-      roleTitle: FOUNDER.roleTitle,
-      location: FOUNDER.location,
-      shortBio: [...FOUNDER.shortBio],
-      qualifications: FOUNDER.qualifications.map((q) => ({ ...q })),
-      journeyTimeline: FOUNDER.journeyTimeline.map((j) => ({ ...j })),
+      name: "",
+      designation: "",
+      roleTitle: "",
+      location: "",
+      shortBio: [],
+      qualifications: [],
+      journeyTimeline: [],
     },
     media: {
       logoOriginalUrl: "",
       logoTransparentUrl: "",
       monogramUrl: "",
       founderPortraitUrl: "",
-      heroImageUrl: "/images/architecture/hero-judicial-colonnade.webp",
-      aboutImageUrl: "/images/architecture/chandigarh-civic-geometry.webp",
-      insightsImageUrl: "/images/architecture/legal-research-library.webp",
+      heroImageUrl: "",
+      aboutImageUrl: "",
+      insightsImageUrl: "",
     },
     legalPages: {
-      disclaimerSections: [
-        {
-          title: "2. No Legal Advice & No Advocate-Client Relationship",
-          paragraphs: [
-            "The material on this website—including practice-area descriptions and entries published under Nayayam Legal Insights—does not constitute legal advice, legal opinion or professional representation, and must not be relied upon as a substitute for specific legal counsel based on verified facts and applicable law.",
-            "Accessing this website, reading its contents, or sending a correspondence inquiry via email or the informational contact page does not create an advocate-client relationship between the user and Nayayam or its Advocates.",
-          ],
-        },
-        {
-          title: "3. Office Location",
-          paragraphs: [
-            "Nayayam maintains its office at 545, Sukhna Enclave, Chandigarh – 160103, India.",
-          ],
-        },
-        {
-          title: "4. Demonstration Research Templates",
-          paragraphs: [
-            "Any entries within Nayayam Legal Insights explicitly marked as sample demonstration templates are structural placeholders only and do not represent verified case summaries or legal propositions.",
-          ],
-        },
-        {
-          title: "5. Confidentiality Caution",
-          paragraphs: [
-            "Users are requested not to transmit confidential, privileged or time-sensitive case materials unsolicited through electronic communication channels prior to formal engagement.",
-          ],
-        },
-      ],
-      privacySections: [
-        {
-          title: "1. Purpose & Scope",
-          paragraphs: [
-            "Nayayam respects the privacy of visitors accessing https://nayayam.in. This Privacy Policy explains how limited information shared voluntarily by visitors is handled.",
-          ],
-        },
-        {
-          title: "2. Information Voluntarily Provided",
-          paragraphs: [
-            "When you initiate correspondence by email (info@nayayam.in), telephone (+91 8396990225) or through the informational contact page, you may choose to provide your name, email address, telephone number and a brief non-confidential message. Such details are used solely to respond to your correspondence.",
-            "Please avoid submitting sensitive personal data, identity documents or confidential legal briefs through unsecured web forms.",
-          ],
-        },
-        {
-          title: "3. Session Storage & Technical Logs",
-          paragraphs: [
-            "This website uses minimal browser session storage solely to remember whether you have acknowledged the Bar Council of India informational notice during your browsing session. Standard server access logs (such as IP address, browser user-agent and timestamp) may be processed automatically by hosting infrastructure for security and operational reliability.",
-          ],
-        },
-        {
-          title: "4. Third-Party Map Embeds",
-          paragraphs: [
-            "The Contact page embeds a location map for 545, Sukhna Enclave, Chandigarh – 160103, India. Interacting with the embedded map may be subject to the map provider's own privacy terms.",
-          ],
-        },
-        {
-          title: "5. No Commercial Sale or Marketing Distribution",
-          paragraphs: [
-            "Nayayam does not sell, rent or trade visitor contact information to third parties, nor does it use website visitor information for commercial marketing.",
-          ],
-        },
-        {
-          title: "6. Contact Regarding Privacy Inquiries",
-          paragraphs: [
-            "Questions concerning this Privacy Policy or requests to delete voluntarily submitted correspondence may be directed to info@nayayam.in or in writing to 545, Sukhna Enclave, Chandigarh – 160103, India.",
-          ],
-        },
-      ],
+      disclaimerSections: [],
+      privacySections: [],
     },
-    updatedAt: "2026-12-27T00:00:00.000Z",
+    updatedAt: "",
   };
 }
 
@@ -164,43 +103,20 @@ async function runCmsSeed(): Promise<void> {
   );
   await siteColl.updateOne(
     { _id: "main" },
-    { $setOnInsert: { _id: "main", ...getDefaultSiteContent() } },
+    { $setOnInsert: { _id: "main", ...getEmptySiteContent() } },
     { upsert: true }
   );
 
   const practiceColl = db.collection<CmsPracticeArea>("cms_practice_areas");
   await practiceColl.createIndex({ slug: 1 }, { unique: true }).catch(() => {});
-  const practiceCount = await practiceColl.countDocuments();
-  if (practiceCount === 0) {
-    const now = new Date().toISOString();
-    await practiceColl.bulkWrite(
-      PRACTICE_AREAS.map((area) => ({
-        updateOne: {
-          filter: { slug: area.slug },
-          update: { $setOnInsert: { ...area, updatedAt: now } },
-          upsert: true,
-        },
-      })),
-      { ordered: false }
-    );
-  }
+  await practiceColl.createIndex({ index: 1 }, { unique: true }).catch(() => {});
 
   const insightsColl = db.collection<CmsInsightArticle>("cms_insights");
   await insightsColl.createIndex({ slug: 1 }, { unique: true }).catch(() => {});
-  const insightsCount = await insightsColl.countDocuments();
-  if (insightsCount === 0) {
-    const now = new Date().toISOString();
-    await insightsColl.bulkWrite(
-      INSIGHTS.map((article) => ({
-        updateOne: {
-          filter: { slug: article.slug },
-          update: { $setOnInsert: { ...article, updatedAt: now } },
-          upsert: true,
-        },
-      })),
-      { ordered: false }
-    );
-  }
+
+  const teamColl = db.collection<CmsTeamMember>("cms_team");
+  await teamColl.createIndex({ slug: 1 }, { unique: true }).catch(() => {});
+  await teamColl.createIndex({ index: 1 }, { unique: true }).catch(() => {});
 }
 
 export async function ensureCmsSeeded(): Promise<void> {
@@ -213,83 +129,53 @@ export async function ensureCmsSeeded(): Promise<void> {
   return globalThis.__nayayamSeedPromise;
 }
 
-const LEGACY_MEDIA_PATH_MAP: Record<string, string> = {
-  "/images/architecture/hero-judicial-colonnade.jpg":
-    "/images/architecture/hero-judicial-colonnade.webp",
-  "/images/architecture/chandigarh-civic-geometry.jpg":
-    "/images/architecture/chandigarh-civic-geometry.webp",
-  "/images/architecture/legal-research-library.jpg":
-    "/images/architecture/legal-research-library.webp",
-};
-
-function normalizeMediaUrl(
-  rawUrl: string | undefined,
-  fallback: string
-): string {
-  const trimmed = rawUrl?.trim();
-  if (!trimmed) return fallback;
-  return LEGACY_MEDIA_PATH_MAP[trimmed] ?? trimmed;
-}
-
 function mergeSiteDefaults(
   raw: Partial<SiteContentDocument> | null
 ): SiteContentDocument {
-  const defaults = getDefaultSiteContent();
-  if (!raw) return defaults;
+  const empty = getEmptySiteContent();
+  if (!raw) return empty;
   return {
     firm: {
-      ...defaults.firm,
+      ...empty.firm,
       ...raw.firm,
       officeAddress: {
-        ...defaults.firm.officeAddress,
+        ...empty.firm.officeAddress,
         ...raw.firm?.officeAddress,
       },
       contact: {
-        ...defaults.firm.contact,
+        ...empty.firm.contact,
         ...raw.firm?.contact,
       },
-      navigation: raw.firm?.navigation ?? defaults.firm.navigation,
-      legalLinks: raw.firm?.legalLinks ?? defaults.firm.legalLinks,
+      navigation: raw.firm?.navigation ?? empty.firm.navigation,
+      legalLinks: raw.firm?.legalLinks ?? empty.firm.legalLinks,
       disclaimerParagraphs:
-        raw.firm?.disclaimerParagraphs ?? defaults.firm.disclaimerParagraphs,
+        raw.firm?.disclaimerParagraphs ?? empty.firm.disclaimerParagraphs,
     },
     about: {
-      lead: raw.about?.lead ?? defaults.about.lead,
-      sections: raw.about?.sections ?? defaults.about.sections,
+      lead: raw.about?.lead ?? empty.about.lead,
+      sections: raw.about?.sections ?? empty.about.sections,
     },
     founder: {
-      ...defaults.founder,
+      ...empty.founder,
       ...raw.founder,
-      shortBio: raw.founder?.shortBio ?? defaults.founder.shortBio,
+      shortBio: raw.founder?.shortBio ?? empty.founder.shortBio,
       qualifications:
-        raw.founder?.qualifications ?? defaults.founder.qualifications,
+        raw.founder?.qualifications ?? empty.founder.qualifications,
       journeyTimeline:
-        raw.founder?.journeyTimeline ?? defaults.founder.journeyTimeline,
+        raw.founder?.journeyTimeline ?? empty.founder.journeyTimeline,
     },
     media: {
-      ...defaults.media,
+      ...empty.media,
       ...raw.media,
-      heroImageUrl: normalizeMediaUrl(
-        raw.media?.heroImageUrl,
-        defaults.media.heroImageUrl
-      ),
-      aboutImageUrl: normalizeMediaUrl(
-        raw.media?.aboutImageUrl,
-        defaults.media.aboutImageUrl
-      ),
-      insightsImageUrl: normalizeMediaUrl(
-        raw.media?.insightsImageUrl,
-        defaults.media.insightsImageUrl
-      ),
     },
     legalPages: {
       disclaimerSections:
         raw.legalPages?.disclaimerSections ??
-        defaults.legalPages.disclaimerSections,
+        empty.legalPages.disclaimerSections,
       privacySections:
-        raw.legalPages?.privacySections ?? defaults.legalPages.privacySections,
+        raw.legalPages?.privacySections ?? empty.legalPages.privacySections,
     },
-    updatedAt: raw.updatedAt ?? defaults.updatedAt,
+    updatedAt: raw.updatedAt ?? empty.updatedAt,
   };
 }
 
@@ -308,14 +194,14 @@ async function fetchCachedSiteContent(): Promise<SiteContentDocument> {
 
 /**
  * Reads site content from cache without poisoning the cache on transient DB outages:
- * any MongoDB failure throws out of the `"use cache"` boundary so fallback defaults
+ * any MongoDB failure throws out of the `"use cache"` boundary so empty defaults
  * are returned only for the current request.
  */
 export async function getSiteContent(): Promise<SiteContentDocument> {
   try {
     return await fetchCachedSiteContent();
   } catch {
-    return getDefaultSiteContent();
+    return getEmptySiteContent();
   }
 }
 
@@ -329,16 +215,17 @@ async function fetchCachedPracticeAreas(): Promise<CmsPracticeArea[]> {
   const docs = await db
     .collection<CmsPracticeArea>("cms_practice_areas")
     .find({}, { projection: { _id: 0 } })
-    .sort({ index: 1, title: 1 })
     .toArray();
-  return docs.length > 0 ? dedupeBySlug(docs) : PRACTICE_AREAS;
+  return dedupeBySlug(docs).sort((a, b) =>
+    compareOrderIndex(a, b, a.title, b.title)
+  );
 }
 
 export async function getAllPracticeAreas(): Promise<CmsPracticeArea[]> {
   try {
     return await fetchCachedPracticeAreas();
   } catch {
-    return PRACTICE_AREAS;
+    return [];
   }
 }
 
@@ -359,7 +246,7 @@ export async function getCmsPracticeAreaBySlug(
   try {
     return await fetchCachedPracticeAreaBySlug(slug);
   } catch {
-    return PRACTICE_AREAS.find((a) => a.slug === slug) ?? null;
+    return null;
   }
 }
 
@@ -375,14 +262,14 @@ async function fetchCachedInsights(): Promise<CmsInsightArticle[]> {
     .find({}, { projection: { _id: 0 } })
     .sort({ publicationDate: -1 })
     .toArray();
-  return docs.length > 0 ? dedupeBySlug(docs) : INSIGHTS;
+  return dedupeBySlug(docs);
 }
 
 export async function getAllInsights(): Promise<CmsInsightArticle[]> {
   try {
     return await fetchCachedInsights();
   } catch {
-    return INSIGHTS;
+    return [];
   }
 }
 
@@ -403,7 +290,31 @@ export async function getCmsInsightBySlug(
   try {
     return await fetchCachedInsightBySlug(slug);
   } catch {
-    return INSIGHTS.find((item) => item.slug === slug) ?? null;
+    return null;
+  }
+}
+
+async function fetchCachedTeamMembers(): Promise<CmsTeamMember[]> {
+  "use cache";
+  cacheTag(CMS_TAGS.all, CMS_TAGS.team);
+  cacheLife("hours");
+
+  await ensureCmsSeeded();
+  const db = await getDb();
+  const docs = await db
+    .collection<CmsTeamMember>("cms_team")
+    .find({}, { projection: { _id: 0 } })
+    .toArray();
+  return dedupeBySlug(docs).sort((a, b) =>
+    compareOrderIndex(a, b, a.name, b.name)
+  );
+}
+
+export async function getAllTeamMembers(): Promise<CmsTeamMember[]> {
+  try {
+    return await fetchCachedTeamMembers();
+  } catch {
+    return [];
   }
 }
 
@@ -428,9 +339,10 @@ export async function getAllPracticeAreasDirect(): Promise<CmsPracticeArea[]> {
   const docs = await db
     .collection<CmsPracticeArea>("cms_practice_areas")
     .find({}, { projection: { _id: 0 } })
-    .sort({ index: 1, title: 1 })
     .toArray();
-  return dedupeBySlug(docs);
+  return dedupeBySlug(docs).sort((a, b) =>
+    compareOrderIndex(a, b, a.title, b.title)
+  );
 }
 
 export async function getAllInsightsDirect(): Promise<CmsInsightArticle[]> {
@@ -443,4 +355,17 @@ export async function getAllInsightsDirect(): Promise<CmsInsightArticle[]> {
     .sort({ publicationDate: -1 })
     .toArray();
   return dedupeBySlug(docs);
+}
+
+export async function getAllTeamMembersDirect(): Promise<CmsTeamMember[]> {
+  await io();
+  await ensureCmsSeeded();
+  const db = await getDb();
+  const docs = await db
+    .collection<CmsTeamMember>("cms_team")
+    .find({}, { projection: { _id: 0 } })
+    .toArray();
+  return dedupeBySlug(docs).sort((a, b) =>
+    compareOrderIndex(a, b, a.name, b.name)
+  );
 }

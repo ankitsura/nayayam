@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { getSiteContent } from "@/lib/cms";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { firm } = await getSiteContent();
+
   return (
     <div className="min-h-screen flex flex-col bg-ivory">
       <header className="bg-navy text-ivory border-b border-gold/25 px-6 py-4">
         <div className="mx-auto max-w-7xl flex items-center justify-between">
           <Link href="/" className="font-serif text-xl tracking-[0.18em]">
-            NAYAYAM
+            {firm.name}
           </Link>
           <span className="text-[10px] uppercase tracking-[0.24em] text-gold">
-            LAW • JUSTICE • SOLUTIONS
+            {firm.tagline}
           </span>
         </div>
       </header>

@@ -3,12 +3,17 @@ import { getSiteContent } from "@/lib/cms";
 import { buildPageMetadata } from "@/lib/seo";
 import { PageBanner } from "@/components/shared/PageBanner";
 
-export const metadata = buildPageMetadata({
-  title: "Disclaimer | Nayayam",
-  description:
-    "Bar Council of India compliance disclaimer governing the informational website of Nayayam.",
-  path: "/disclaimer",
-});
+export async function generateMetadata() {
+  const { firm } = await getSiteContent();
+  const brandLabel = firm.brandCase || firm.name;
+
+  return buildPageMetadata({
+    title: `Disclaimer | ${brandLabel}`,
+    description: `Bar Council of India compliance disclaimer governing the informational website of ${brandLabel}.`,
+    path: "/disclaimer",
+    firm,
+  });
+}
 
 export default async function DisclaimerPage() {
   const { firm, legalPages } = await getSiteContent();

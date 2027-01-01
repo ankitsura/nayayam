@@ -1,7 +1,11 @@
 import type { MetadataRoute } from "next";
-import { FIRM } from "@/data/firm";
+import { getSiteContent } from "@/lib/cms";
+import { resolveSiteBaseOrigin } from "@/lib/seo";
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const { firm } = await getSiteContent();
+  const baseOrigin = resolveSiteBaseOrigin(firm.website);
+
   return {
     rules: [
       {
@@ -10,7 +14,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/admin/", "/api", "/api/"],
       },
     ],
-    sitemap: `${FIRM.website}/sitemap.xml`,
-    host: FIRM.website,
+    sitemap: `${baseOrigin}/sitemap.xml`,
+    host: baseOrigin,
   };
 }
