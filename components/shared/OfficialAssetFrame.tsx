@@ -107,7 +107,7 @@ export function BrandLogo({
         ? {
             width: 340,
             height: 340,
-            cls: "h-48 w-48 sm:h-64 sm:w-64 lg:h-72 lg:w-72",
+            cls: "h-44 w-44 sm:h-40 sm:w-40 md:h-52 md:w-52 lg:h-72 lg:w-72",
           }
         : {
             width: 200,

@@ -64,9 +64,9 @@ export function getDefaultSiteContent(): SiteContentDocument {
       logoTransparentUrl: "",
       monogramUrl: "",
       founderPortraitUrl: "",
-      heroImageUrl: "/images/architecture/hero-judicial-colonnade.jpg",
-      aboutImageUrl: "/images/architecture/chandigarh-civic-geometry.jpg",
-      insightsImageUrl: "/images/architecture/legal-research-library.jpg",
+      heroImageUrl: "/images/architecture/hero-judicial-colonnade.webp",
+      aboutImageUrl: "/images/architecture/chandigarh-civic-geometry.webp",
+      insightsImageUrl: "/images/architecture/legal-research-library.webp",
     },
     legalPages: {
       disclaimerSections: [
@@ -213,6 +213,24 @@ export async function ensureCmsSeeded(): Promise<void> {
   return globalThis.__nayayamSeedPromise;
 }
 
+const LEGACY_MEDIA_PATH_MAP: Record<string, string> = {
+  "/images/architecture/hero-judicial-colonnade.jpg":
+    "/images/architecture/hero-judicial-colonnade.webp",
+  "/images/architecture/chandigarh-civic-geometry.jpg":
+    "/images/architecture/chandigarh-civic-geometry.webp",
+  "/images/architecture/legal-research-library.jpg":
+    "/images/architecture/legal-research-library.webp",
+};
+
+function normalizeMediaUrl(
+  rawUrl: string | undefined,
+  fallback: string
+): string {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) return fallback;
+  return LEGACY_MEDIA_PATH_MAP[trimmed] ?? trimmed;
+}
+
 function mergeSiteDefaults(
   raw: Partial<SiteContentDocument> | null
 ): SiteContentDocument {
@@ -251,6 +269,18 @@ function mergeSiteDefaults(
     media: {
       ...defaults.media,
       ...raw.media,
+      heroImageUrl: normalizeMediaUrl(
+        raw.media?.heroImageUrl,
+        defaults.media.heroImageUrl
+      ),
+      aboutImageUrl: normalizeMediaUrl(
+        raw.media?.aboutImageUrl,
+        defaults.media.aboutImageUrl
+      ),
+      insightsImageUrl: normalizeMediaUrl(
+        raw.media?.insightsImageUrl,
+        defaults.media.insightsImageUrl
+      ),
     },
     legalPages: {
       disclaimerSections:

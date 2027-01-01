@@ -27,10 +27,10 @@ export default async function AboutPage() {
       />
 
       {/* Opening Statement */}
-      <section className="bg-ivory py-20 lg:py-28 border-b border-navy/10">
+      <section className="bg-ivory py-12 lg:py-16 border-b border-navy/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-6">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center lg:gap-10">
+            <div className="md:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-3">
                 <span className="h-px w-8 bg-gold" aria-hidden="true" />
                 <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-gold-accessible">
@@ -44,10 +44,10 @@ export default async function AboutPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="md:col-span-5">
               <div className="relative aspect-[4/3] overflow-hidden border border-navy/15">
                 <Image
-                  src={media.aboutImageUrl || "/images/architecture/chandigarh-civic-geometry.jpg"}
+                  src={media.aboutImageUrl || "/images/architecture/chandigarh-civic-geometry.webp"}
                   alt="Chandigarh institutional civic architecture"
                   fill
                   sizes="(max-width: 1024px) 100vw, 42vw"
@@ -63,14 +63,14 @@ export default async function AboutPage() {
       </section>
 
       {/* Core Pillars */}
-      <section className="bg-ivory-deep/50 py-20 lg:py-28 border-b border-navy/10">
+      <section className="bg-ivory-deep/50 py-12 lg:py-16 border-b border-navy/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             {about.sections.map((section, idx) => (
               <Reveal
                 key={section.id}
                 delay={idx * 0.04}
-                className="border border-navy/15 bg-white p-8 sm:p-10"
+                className="border border-navy/15 bg-white p-6 sm:p-8"
               >
                 <div className="flex items-center justify-between border-b border-navy/10 pb-4">
                   <span className="font-mono text-xs text-gold-accessible">
@@ -98,10 +98,10 @@ export default async function AboutPage() {
       </section>
 
       {/* Founder Reference Strip */}
-      <section className="bg-ivory py-20 lg:py-24">
+      <section className="bg-ivory py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="border border-navy/15 bg-white p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-4 max-w-xs">
+          <div className="border border-navy/15 bg-white p-6 sm:p-9 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div className="md:col-span-4 w-full max-w-xs mx-auto md:max-w-none">
               <FounderPortrait
                 portraitUrl={media.founderPortraitUrl}
                 founderName={founder.name}
@@ -111,7 +111,7 @@ export default async function AboutPage() {
                 location={founder.location}
               />
             </div>
-            <div className="lg:col-span-8 space-y-5">
+            <div className="md:col-span-8 space-y-5">
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-gold-accessible">
                 Practice Leadership
               </p>

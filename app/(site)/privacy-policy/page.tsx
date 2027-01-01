@@ -22,9 +22,9 @@ export default async function PrivacyPolicyPage() {
         breadcrumbs={[{ label: "Privacy Policy" }]}
       />
 
-      <section className="bg-ivory py-16 lg:py-24">
+      <section className="bg-ivory py-10 lg:py-14">
         <div className="mx-auto max-w-4xl px-6 lg:px-10">
-          <div className="border border-navy/15 bg-white p-8 sm:p-12 space-y-8 text-base leading-[1.85] text-charcoal/90">
+          <div className="border border-navy/15 bg-white p-6 sm:p-9 space-y-6 text-base leading-[1.85] text-charcoal/90">
             {legalPages.privacySections.map((sec, idx) => (
               <section
                 key={idx}

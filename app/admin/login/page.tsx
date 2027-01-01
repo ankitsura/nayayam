@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminSession, hasAnyAdminUser } from "@/lib/auth";
+import { resolveOfficialAsset } from "@/lib/assets";
+import { ADMIN_ROBOTS_METADATA } from "@/lib/admin-routes";
 import { AdminLoginClient } from "@/components/admin/AdminLoginClient";
+
+export const metadata: Metadata = {
+  title: "Admin Sign In | Nayayam",
+  description: "Private administrator sign in for Nayayam Chambers CMS.",
+  robots: ADMIN_ROBOTS_METADATA,
+};
 
 async function AdminLoginGate() {
   await io();
@@ -36,7 +45,14 @@ async function AdminLoginGate() {
     );
   }
 
-  return <AdminLoginClient hasAdmin={hasAdmin} />;
+  return (
+    <AdminLoginClient
+      hasAdmin={hasAdmin}
+      logoUrl={
+        resolveOfficialAsset("monogram") ?? resolveOfficialAsset("logoOriginal")
+      }
+    />
+  );
 }
 
 export default function AdminLoginPage() {

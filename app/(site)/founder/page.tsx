@@ -26,11 +26,11 @@ export default async function FounderPage() {
         breadcrumbs={[{ label: "Our Founder" }]}
       />
 
-      <section className="bg-ivory py-20 lg:py-28 border-b border-navy/10">
+      <section className="bg-ivory py-12 lg:py-16 border-b border-navy/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start lg:gap-10">
             {/* Left: Portrait & Fact Card */}
-            <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
+            <div className="md:col-span-5 w-full max-w-sm mx-auto md:max-w-none md:sticky md:top-28 space-y-6">
               <FounderPortrait
                 priority
                 portraitUrl={media.founderPortraitUrl}
@@ -87,20 +87,20 @@ export default async function FounderPage() {
             </div>
 
             {/* Right: Biography & Qualifications */}
-            <div className="lg:col-span-7 space-y-14">
+            <div className="md:col-span-7 space-y-9">
               <div>
                 <SectionHeader
                   eyebrow="Professional Introduction"
                   title="Practice Rooted in Research and Reasoned Advocacy"
                 />
-                <div className="mt-6 space-y-4 text-base sm:text-[1.0625rem] leading-[1.85] text-charcoal/90">
+                <div className="mt-5 space-y-4 text-base sm:text-[1.0625rem] leading-[1.85] text-charcoal/90">
                   {founder.shortBio.map((paragraph, index) => (
                     <p key={index}>{paragraph}</p>
                   ))}
                 </div>
               </div>
 
-              <div className="border-t border-navy/12 pt-10">
+              <div className="border-t border-navy/12 pt-8">
                 <div className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-gold-accessible mb-5">
                   <GraduationCap className="h-4 w-4" />
                   <span>Academic Qualifications</span>
@@ -127,7 +127,7 @@ export default async function FounderPage() {
       </section>
 
       {/* Professional Progression */}
-      <section className="bg-navy text-ivory py-20 lg:py-28">
+      <section className="bg-navy text-ivory py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <SectionHeader
             tone="dark"
@@ -136,7 +136,7 @@ export default async function FounderPage() {
             description="Key stages shaping Nayayam's research-oriented litigation and advisory practice."
           />
 
-          <div className="mt-14 relative border-l border-gold/35 pl-8 sm:pl-10 space-y-12 max-w-4xl">
+          <div className="mt-10 relative border-l border-gold/35 pl-8 sm:pl-10 space-y-8 max-w-4xl">
             {founder.journeyTimeline.map((stage, index) => (
               <Reveal key={stage.phase} delay={index * 0.05} className="relative">
                 <span
@@ -159,7 +159,7 @@ export default async function FounderPage() {
             ))}
           </div>
 
-          <div className="mt-14 pt-8 border-t border-gold/20 flex flex-wrap gap-4">
+          <div className="mt-10 pt-6 border-t border-gold/20 flex flex-wrap gap-4">
             <Link
               href="/practice-areas"
               className="inline-flex items-center gap-2 border border-gold bg-gold px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-navy hover:bg-ivory hover:border-ivory transition-colors"

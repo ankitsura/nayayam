@@ -15,7 +15,7 @@ export default function NotFound() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center py-24 px-6">
+      <main className="flex-1 flex items-center justify-center py-14 px-6">
         <div className="max-w-3xl text-center space-y-6">
           <div className="inline-flex items-center gap-3">
             <span className="h-px w-8 bg-gold" aria-hidden="true" />

@@ -2,14 +2,16 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import { Lock, ArrowLeft, ShieldCheck } from "lucide-react";
 
 interface AdminLoginClientProps {
   hasAdmin: boolean;
+  logoUrl?: string | null;
 }
 
-export function AdminLoginClient({ hasAdmin }: AdminLoginClientProps) {
+export function AdminLoginClient({ hasAdmin, logoUrl }: AdminLoginClientProps) {
   const router = useRouter();
   const [name, setName] = useState("Saksham Kaushik");
   const [email, setEmail] = useState("");
@@ -72,6 +74,18 @@ export function AdminLoginClient({ hasAdmin }: AdminLoginClientProps) {
     <div className="min-h-screen bg-navy flex flex-col justify-center px-6 py-16">
       <div className="mx-auto w-full max-w-md space-y-8">
         <div className="text-center space-y-2">
+          {logoUrl && (
+            <div className="relative mx-auto mb-4 h-16 w-14">
+              <Image
+                src={logoUrl}
+                alt="NAYAYAM Monogram"
+                fill
+                sizes="56px"
+                className="object-contain"
+                priority
+              />
+            </div>
+          )}
           <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-gold">
             NAYAYAM • LAW • JUSTICE • SOLUTIONS
           </p>

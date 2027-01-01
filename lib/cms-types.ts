@@ -97,3 +97,22 @@ export interface CmsMediaRecord {
   alt?: string;
   uploadedAt: string;
 }
+
+export type EnquiryStatus = "new" | "reviewed" | "archived";
+
+export interface CmsEnquiry {
+  id: string;
+  referenceCode: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  acknowledged: boolean;
+  status: EnquiryStatus;
+  adminEmailSent: boolean;
+  confirmationEmailSent: boolean;
+  emailError?: string;
+  createdAt: string;
+  updatedAt: string;
+}

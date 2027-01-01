@@ -11,8 +11,8 @@ interface FooterProps {
 export function Footer({ logo, firm, practiceAreas }: FooterProps) {
   return (
     <footer className="bg-navy text-ivory border-t border-gold/30">
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10 lg:py-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
+      <div className="mx-auto max-w-7xl px-6 py-10 sm:py-12 lg:px-10 lg:py-14">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10 lg:grid-cols-12">
           {/* Column 1: Brand Identity */}
           <div className="lg:col-span-4 space-y-5">
             <Link href="/" className="inline-block">
@@ -118,7 +118,7 @@ export function Footer({ logo, firm, practiceAreas }: FooterProps) {
         </div>
 
         {/* Compliance & Legal Bar */}
-        <div className="mt-14 border-t border-ivory/15 pt-8 space-y-5">
+        <div className="mt-10 border-t border-ivory/15 pt-6 space-y-4">
           <p className="text-xs leading-relaxed text-ivory/60 max-w-5xl">
             <strong className="font-medium text-ivory/80">
               Bar Council of India Notice:
@@ -140,12 +140,6 @@ export function Footer({ logo, firm, practiceAreas }: FooterProps) {
                   {item.label}
                 </Link>
               ))}
-              <Link
-                href="/admin"
-                className="text-ivory/40 hover:text-gold transition-colors"
-              >
-                Admin
-              </Link>
             </div>
           </div>
         </div>

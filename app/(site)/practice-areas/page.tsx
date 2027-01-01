@@ -24,7 +24,7 @@ export default async function PracticeAreasPage() {
         breadcrumbs={[{ label: "Practice Areas" }]}
       />
 
-      <section className="bg-ivory py-20 lg:py-28">
+      <section className="bg-ivory py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {practiceAreas.map((area, idx) => (
@@ -71,7 +71,7 @@ export default async function PracticeAreasPage() {
             ))}
           </div>
 
-          <div className="mt-14 border border-navy/15 bg-ivory-deep/70 p-6 sm:p-8 text-xs sm:text-sm leading-relaxed text-muted">
+          <div className="mt-10 border border-navy/15 bg-ivory-deep/70 p-6 sm:p-8 text-xs sm:text-sm leading-relaxed text-muted">
             <strong className="font-medium text-navy">
               Informational Note:
             </strong>{" "}

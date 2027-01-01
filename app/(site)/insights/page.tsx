@@ -22,7 +22,7 @@ export default async function InsightsPage() {
         breadcrumbs={[{ label: "Insights" }]}
       />
 
-      <section className="bg-ivory py-16 lg:py-24">
+      <section className="bg-ivory py-10 lg:py-14">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <InsightsRepository articles={articles} />
         </div>

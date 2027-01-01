@@ -24,9 +24,9 @@ export default async function ContactPage() {
         breadcrumbs={[{ label: "Contact" }]}
       />
 
-      <section className="bg-ivory py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-14">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <section className="bg-ivory py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Left Column: Official Particulars */}
             <div className="lg:col-span-5 space-y-6">
               <div className="border border-navy/15 bg-white p-7 sm:p-9 space-y-6">

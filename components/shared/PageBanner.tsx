@@ -20,12 +20,12 @@ export function PageBanner({
   breadcrumbs,
 }: PageBannerProps) {
   return (
-    <section className="bg-navy text-ivory border-b border-gold/30 py-16 sm:py-22">
+    <section className="bg-navy text-ivory border-b border-gold/30 py-10 sm:py-12">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav
             aria-label="Breadcrumb"
-            className="mb-6 flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-ivory/60"
+            className="mb-4 flex flex-wrap items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-ivory/60"
           >
             <Link href="/" className="hover:text-gold transition-colors">
               Home

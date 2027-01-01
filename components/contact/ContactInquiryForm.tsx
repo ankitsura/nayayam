@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Mail, CheckCircle2, ShieldAlert } from "lucide-react";
+import { Mail, CheckCircle2, ShieldAlert, Loader2 } from "lucide-react";
 import { FIRM } from "@/data/firm";
 
 interface ContactInquiryFormProps {
@@ -10,6 +10,12 @@ interface ContactInquiryFormProps {
   phoneDisplay?: string;
   phoneHref?: string;
   website?: string;
+}
+
+interface SubmissionReceipt {
+  referenceCode: string;
+  submittedEmail: string;
+  confirmationEmailSent: boolean;
 }
 
 export function ContactInquiryForm({
@@ -24,14 +30,20 @@ export function ContactInquiryForm({
   const [subject, setSubject] = useState("General Informational Inquiry");
   const [message, setMessage] = useState("");
   const [acknowledged, setAcknowledged] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [preparedMailto, setPreparedMailto] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
 
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
       setError("Please complete your name, email address and brief message.");
       return;
     }
@@ -43,32 +55,98 @@ export function ContactInquiryForm({
       return;
     }
 
-    const mailSubject = encodeURIComponent(
-      `[Nayayam Website Correspondence] ${subject} — ${name.trim()}`
-    );
-    const mailBody = encodeURIComponent(
-      `Name: ${name.trim()}\nEmail: ${email.trim()}\nTelephone: ${phone.trim() || "Not provided"}\nSubject: ${subject}\n\nMessage:\n${message.trim()}\n\n---\nNote: Submitted via informational contact page at ${website}.`
-    );
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          phone: trimmedPhone,
+          subject,
+          message: trimmedMessage,
+          acknowledged,
+        }),
+      });
 
-    const href = `mailto:${contactEmail}?subject=${mailSubject}&body=${mailBody}`;
-    setPreparedMailto(href);
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        enquiry?: { referenceCode: string };
+        emailDelivery?: { confirmationEmailSent?: boolean };
+      };
+
+      if (!res.ok || !data.ok || !data.enquiry) {
+        setError(
+          data.error ||
+            "Unable to submit your correspondence right now. Please try again or reach us directly via email."
+        );
+        return;
+      }
+
+      setReceipt({
+        referenceCode: data.enquiry.referenceCode,
+        submittedEmail: trimmedEmail,
+        confirmationEmailSent: Boolean(data.emailDelivery?.confirmationEmailSent),
+      });
+      setName("");
+      setEmail("");
+      setPhone("");
+      setSubject("General Informational Inquiry");
+      setMessage("");
+      setAcknowledged(false);
+    } catch {
+      setError(
+        "Network error while submitting correspondence. You may reach chambers directly by email or telephone."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  if (preparedMailto) {
+  if (receipt) {
     return (
       <div className="border border-navy/15 bg-white p-8 space-y-5">
         <div className="flex items-center gap-3 text-navy">
           <CheckCircle2 className="h-6 w-6 text-gold-accessible shrink-0" />
-          <h3 className="font-serif text-2xl">
-            Correspondence Prepared for Dispatch
-          </h3>
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-accessible">
+              Reference: {receipt.referenceCode}
+            </p>
+            <h3 className="font-serif text-2xl">
+              Correspondence Recorded Successfully
+            </h3>
+          </div>
         </div>
         <p className="text-sm leading-relaxed text-charcoal/85">
-          Your informational inquiry has been formatted for direct email
-          transmission to{" "}
-          <span className="font-medium text-navy">{contactEmail}</span>. Click
-          below to open your email application, or reach chambers directly by
-          telephone at{" "}
+          {receipt.confirmationEmailSent ? (
+            <>
+              Your informational inquiry has been logged in Chambers records and
+              an acknowledgment email has been sent to{" "}
+              <span className="font-medium text-navy">
+                {receipt.submittedEmail}
+              </span>
+              .
+            </>
+          ) : (
+            <>
+              Your informational inquiry has been recorded in Chambers records
+              under reference{" "}
+              <span className="font-mono font-medium text-navy">
+                {receipt.referenceCode}
+              </span>
+              .
+            </>
+          )}{" "}
+          For urgent correspondence, you may also write directly to{" "}
+          <a
+            href={`mailto:${contactEmail}`}
+            className="text-navy underline underline-offset-4"
+          >
+            {contactEmail}
+          </a>{" "}
+          or call{" "}
           <a
             href={phoneHref}
             className="text-navy underline underline-offset-4"
@@ -78,21 +156,27 @@ export function ContactInquiryForm({
           .
         </p>
 
-        <div className="flex flex-wrap gap-4 pt-2">
-          <a
-            href={preparedMailto}
-            className="inline-flex items-center gap-2 bg-navy px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated transition-colors"
-          >
-            <Mail className="h-4 w-4" />
-            <span>Open Email Client to Send</span>
-          </a>
+        <p className="text-xs leading-relaxed text-muted border-t border-navy/10 pt-4">
+          Submitted via {website}. Please note that recording an inquiry is for
+          informational correspondence only and does not establish an
+          advocate-client relationship.
+        </p>
+
+        <div className="flex flex-wrap gap-4 pt-1">
           <button
             type="button"
-            onClick={() => setPreparedMailto(null)}
-            className="inline-flex items-center border border-navy/25 px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-navy hover:border-navy transition-colors cursor-pointer"
+            onClick={() => setReceipt(null)}
+            className="inline-flex items-center bg-navy px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-ivory hover:bg-navy-elevated transition-colors cursor-pointer"
           >
-            Edit Details
+            Submit Another Inquiry
           </button>
+          <a
+            href={`mailto:${contactEmail}`}
+            className="inline-flex items-center gap-2 border border-navy/25 px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-navy hover:border-navy transition-colors"
+          >
+            <Mail className="h-4 w-4" />
+            <span>Email Directly</span>
+          </a>
         </div>
       </div>
     );
@@ -121,15 +205,6 @@ export function ContactInquiryForm({
           inquiry does not establish an advocate-client relationship.
         </p>
       </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="border border-red-800/30 bg-red-50 px-4 py-3 text-xs text-red-900"
-        >
-          {error}
-        </div>
-      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
@@ -265,12 +340,27 @@ export function ContactInquiryForm({
         </label>
       </div>
 
-      <button
-        type="submit"
-        className="inline-flex items-center gap-2 bg-navy px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated transition-colors cursor-pointer"
-      >
-        <span>Prepare Correspondence</span>
-      </button>
+      <div className="space-y-3">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="inline-flex items-center gap-2 bg-navy px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:bg-navy-elevated transition-colors disabled:opacity-60 cursor-pointer"
+        >
+          {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          <span>
+            {submitting ? "Submitting Correspondence..." : "Submit Inquiry"}
+          </span>
+        </button>
+
+        {error && (
+          <div
+            role="alert"
+            className="border border-red-800/30 bg-red-50 px-4 py-3 text-xs text-red-900"
+          >
+            {error}
+          </div>
+        )}
+      </div>
     </form>
   );
 }

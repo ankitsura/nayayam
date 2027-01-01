@@ -41,8 +41,8 @@ export async function generateMetadata(props: PageProps<"/insights/[slug]">) {
 function InsightDetailSkeleton() {
   return (
     <>
-      <section className="bg-navy text-ivory border-b border-gold/30 py-16 sm:py-22">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-5 animate-pulse">
+      <section className="bg-navy text-ivory border-b border-gold/30 py-10 sm:py-12">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-4 animate-pulse">
           <div className="h-3 w-48 bg-ivory/15" />
           <div className="h-3 w-36 bg-gold/30" />
           <div className="h-12 w-4/5 max-w-3xl bg-ivory/15" />
@@ -50,10 +50,10 @@ function InsightDetailSkeleton() {
         </div>
       </section>
 
-      <div className="bg-ivory py-16 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-10 animate-pulse">
+      <div className="bg-ivory py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-8 animate-pulse">
           <div className="h-36 bg-white border border-navy/10" />
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-8 lg:gap-10 lg:grid-cols-12">
             <div className="lg:col-span-8 h-96 bg-white border border-navy/10" />
             <div className="lg:col-span-4 h-64 bg-white border border-navy/10" />
           </div>
@@ -107,10 +107,10 @@ async function InsightDetailContent({
         ]}
       />
 
-      <article className="bg-ivory py-16 lg:py-24">
+      <article className="bg-ivory py-10 lg:py-14">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           {article.isSampleTemplate && (
-            <div className="mb-10 flex items-start gap-3.5 border border-amber-800/35 bg-amber-50 p-5 text-sm text-amber-950">
+            <div className="mb-7 flex items-start gap-3.5 border border-amber-800/35 bg-amber-50 p-5 text-sm text-amber-950">
               <AlertCircle className="h-5 w-5 text-amber-800 shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em]">
@@ -127,7 +127,7 @@ async function InsightDetailContent({
           )}
 
           {/* Case & Publication Metadata Grid */}
-          <div className="mb-12 border border-navy/15 bg-white p-6 sm:p-8">
+          <div className="mb-8 border border-navy/15 bg-white p-5 sm:p-7">
             <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
               <div>
                 <dt className="text-[10px] uppercase tracking-[0.18em] text-muted">

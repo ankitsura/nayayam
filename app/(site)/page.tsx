@@ -58,7 +58,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-navy text-ivory">
         <div className="absolute inset-0">
           <Image
-            src={media.heroImageUrl || "/images/architecture/hero-judicial-colonnade.jpg"}
+            src={media.heroImageUrl || "/images/architecture/hero-judicial-colonnade.webp"}
             alt="Classical sandstone colonnade at twilight"
             fill
             priority
@@ -71,49 +71,49 @@ export default async function HomePage() {
           />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-6 py-20 sm:py-24 lg:px-10 lg:py-32">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-3 mb-5">
-                <span className="h-px w-10 bg-gold" aria-hidden="true" />
-                <span className="text-xs font-medium uppercase tracking-[0.26em] text-gold">
+        <div className="relative mx-auto max-w-7xl px-6 py-12 sm:py-14 lg:px-10 lg:py-20">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-12 sm:items-center lg:gap-10">
+            <div className="sm:col-span-7">
+              <div className="inline-flex items-center gap-3 mb-4 sm:mb-5">
+                <span className="h-px w-8 sm:w-10 bg-gold" aria-hidden="true" />
+                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.22em] sm:tracking-[0.26em] text-gold">
                   {firm.tagline}
                 </span>
               </div>
 
-              <h1 className="font-serif text-5xl sm:text-6xl lg:text-[4.5rem] font-medium tracking-[0.06em] text-ivory leading-[1.05]">
+              <h1 className="font-serif text-5xl sm:text-[2.75rem] md:text-5xl lg:text-[4.5rem] font-medium tracking-[0.06em] text-ivory leading-[1.05]">
                 {firm.name}
               </h1>
 
-              <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-[1.7] text-ivory/90 font-light">
+              <p className="mt-5 sm:mt-6 max-w-2xl text-base sm:text-base md:text-lg lg:text-xl leading-[1.7] text-ivory/90 font-light">
                 {firm.heroSupportingText}
               </p>
 
-              <p className="mt-4 max-w-2xl border-l-2 border-gold/60 pl-4 text-sm sm:text-base leading-relaxed text-ivory/75">
+              <p className="mt-4 max-w-2xl border-l-2 border-gold/60 pl-4 text-sm md:text-base leading-relaxed text-ivory/75">
                 {firm.heroAdditionalLine}
               </p>
 
-              <div className="mt-10 flex flex-wrap items-center gap-4">
+              <div className="mt-7 sm:mt-8 grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-3 sm:gap-3 lg:gap-4">
                 <Link
                   href="/practice-areas"
-                  className="inline-flex items-center gap-2.5 border border-gold bg-gold px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-navy hover:bg-ivory hover:border-ivory transition-colors"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 border border-gold bg-gold px-5 py-3 lg:px-7 lg:py-3.5 text-[11px] lg:text-xs font-medium uppercase tracking-[0.16em] lg:tracking-[0.18em] text-navy hover:bg-ivory hover:border-ivory transition-colors"
                 >
                   <span>Areas of Practice</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-2.5 border border-ivory/30 px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-ivory hover:border-gold hover:text-gold transition-colors"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 border border-ivory/30 px-5 py-3 lg:px-7 lg:py-3.5 text-[11px] lg:text-xs font-medium uppercase tracking-[0.16em] lg:tracking-[0.18em] text-ivory hover:border-gold hover:text-gold transition-colors"
                 >
                   <span>About Us</span>
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex justify-start lg:justify-end">
-              <div className="relative border border-gold/25 bg-[#0C172B]/55 backdrop-blur-sm p-6 sm:p-8 lg:p-10">
+            <div className="sm:col-span-5 flex justify-center sm:justify-end">
+              <div className="relative flex w-full sm:w-auto items-center justify-center border border-gold/25 bg-[#0C172B]/55 backdrop-blur-sm p-6 sm:p-5 md:p-7 lg:p-10">
                 <div
-                  className="pointer-events-none absolute inset-3 border border-gold/15"
+                  className="pointer-events-none absolute inset-2.5 md:inset-3 border border-gold/15"
                   aria-hidden="true"
                 />
                 <BrandLogo
@@ -130,7 +130,7 @@ export default async function HomePage() {
           </div>
 
           {/* Institutional Metadata Strip */}
-          <div className="mt-16 grid grid-cols-1 gap-6 border-t border-gold/25 pt-8 sm:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-5 border-t border-gold/25 pt-6 sm:grid-cols-3">
             <div>
               <p className="text-[10px] uppercase tracking-[0.22em] text-gold">
                 Office
@@ -160,10 +160,10 @@ export default async function HomePage() {
       </section>
 
       {/* INTRODUCTION TO NAYAYAM */}
-      <section className="bg-ivory py-24 lg:py-32 border-b border-navy/10">
+      <section className="bg-ivory py-12 sm:py-14 lg:py-16 border-b border-navy/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-center">
-            <Reveal className="lg:col-span-6 space-y-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center lg:gap-10">
+            <Reveal className="md:col-span-6 space-y-6">
               <SectionHeader
                 eyebrow="Institutional Ethos"
                 title={firm.introHeading}
@@ -204,10 +204,10 @@ export default async function HomePage() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.1} className="lg:col-span-6">
+            <Reveal delay={0.1} className="md:col-span-6">
               <div className="relative aspect-[4/3] overflow-hidden border border-navy/15 bg-navy">
                 <Image
-                  src={media.aboutImageUrl || "/images/architecture/chandigarh-civic-geometry.jpg"}
+                  src={media.aboutImageUrl || "/images/architecture/chandigarh-civic-geometry.webp"}
                   alt="Chandigarh monumental concrete and sandstone civic architecture"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -224,9 +224,9 @@ export default async function HomePage() {
       </section>
 
       {/* PRACTICE AREAS */}
-      <section className="bg-ivory-deep/55 py-24 lg:py-32 border-b border-navy/10">
+      <section className="bg-ivory-deep/55 py-12 sm:py-14 lg:py-16 border-b border-navy/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-9">
             <SectionHeader
               eyebrow="Areas of Practice"
               title="Litigation, Corporate Advisory & Statutory Law"
@@ -296,10 +296,10 @@ export default async function HomePage() {
       </section>
 
       {/* FOUNDER INTRODUCTION */}
-      <section className="bg-ivory py-24 lg:py-32 border-b border-navy/10">
+      <section className="bg-ivory py-12 sm:py-14 lg:py-16 border-b border-navy/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-            <Reveal className="lg:col-span-5">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center lg:gap-10">
+            <Reveal className="md:col-span-5 w-full max-w-sm mx-auto md:max-w-none">
               <FounderPortrait
                 priority
                 portraitUrl={media.founderPortraitUrl}
@@ -311,7 +311,7 @@ export default async function HomePage() {
               />
             </Reveal>
 
-            <Reveal delay={0.1} className="lg:col-span-7 space-y-6">
+            <Reveal delay={0.1} className="md:col-span-7 space-y-6">
               <SectionHeader eyebrow="Our Founder" title={founder.name} />
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-navy/12 py-3.5 text-xs uppercase tracking-[0.16em] text-navy">
@@ -357,20 +357,20 @@ export default async function HomePage() {
       </section>
 
       {/* LEGAL RESEARCH AND INSIGHTS */}
-      <section className="bg-ivory-deep/50 py-24 lg:py-32 border-b border-navy/10">
+      <section className="bg-ivory-deep/50 py-12 sm:py-14 lg:py-16 border-b border-navy/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center mb-14">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center lg:gap-10 mb-9">
+            <div className="md:col-span-7">
               <SectionHeader
                 eyebrow="Nayayam Legal Insights"
                 title="Legal Developments. Judicial Reasoning. Legislative Analysis."
                 description="A structured legal knowledge repository dedicated to statutory analysis, corporate commentary and case-law notes."
               />
             </div>
-            <div className="lg:col-span-5">
+            <div className="md:col-span-5">
               <div className="relative aspect-[16/10] overflow-hidden border border-navy/15">
                 <Image
-                  src={media.insightsImageUrl || "/images/architecture/legal-research-library.jpg"}
+                  src={media.insightsImageUrl || "/images/architecture/legal-research-library.webp"}
                   alt="Legal research library with bound statutory reporters"
                   fill
                   sizes="(max-width: 1024px) 100vw, 42vw"
@@ -416,7 +416,7 @@ export default async function HomePage() {
             ))}
           </div>
 
-          <div className="mt-10">
+          <div className="mt-8">
             <Link
               href="/insights"
               className="inline-flex items-center gap-2 border border-navy/30 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-navy hover:bg-navy hover:text-ivory transition-colors"
@@ -429,9 +429,9 @@ export default async function HomePage() {
       </section>
 
       {/* PROFESSIONAL CONTACT */}
-      <section className="bg-ivory py-24 lg:py-28">
+      <section className="bg-ivory py-12 sm:py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="border border-navy/15 bg-white p-8 sm:p-12 lg:p-16">
+          <div className="border border-navy/15 bg-white p-6 sm:p-10 lg:p-12">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
                 <SectionHeader

@@ -41,8 +41,8 @@ export async function generateMetadata(
 function PracticeAreaSkeleton() {
   return (
     <>
-      <section className="bg-navy text-ivory border-b border-gold/30 py-16 sm:py-22">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-5 animate-pulse">
+      <section className="bg-navy text-ivory border-b border-gold/30 py-10 sm:py-12">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 space-y-4 animate-pulse">
           <div className="h-3 w-48 bg-ivory/15" />
           <div className="h-3 w-36 bg-gold/30" />
           <div className="h-12 w-3/4 max-w-2xl bg-ivory/15" />
@@ -50,9 +50,9 @@ function PracticeAreaSkeleton() {
         </div>
       </section>
 
-      <section className="bg-ivory py-20 lg:py-28">
+      <section className="bg-ivory py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 animate-pulse">
+          <div className="grid grid-cols-1 gap-8 lg:gap-10 lg:grid-cols-12 animate-pulse">
             <div className="lg:col-span-8 space-y-8">
               <div className="h-8 w-44 bg-navy/10" />
               <div className="space-y-3">
@@ -108,11 +108,11 @@ async function PracticeAreaContent({
         ]}
       />
 
-      <section className="bg-ivory py-20 lg:py-28">
+      <section className="bg-ivory py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-8 space-y-12">
-              <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-8 lg:gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-8 space-y-8">
+              <div className="space-y-4">
                 <h2 className="font-serif text-3xl text-navy">Overview</h2>
                 <div className="space-y-4 text-base sm:text-[1.0625rem] leading-[1.85] text-charcoal/90">
                   {area.overview.map((paragraph, idx) => (
@@ -121,7 +121,7 @@ async function PracticeAreaContent({
                 </div>
               </div>
 
-              <div className="border-t border-navy/12 pt-10">
+              <div className="border-t border-navy/12 pt-7">
                 <h2 className="font-serif text-3xl text-navy mb-6">
                   Scope of Matters Undertaken
                 </h2>
