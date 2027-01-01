@@ -4,6 +4,10 @@ import crypto from "node:crypto";
 import { io } from "next/cache";
 import { put, list, del, type PutBlobResult } from "@vercel/blob";
 import { getDb } from "@/lib/mongodb";
+import {
+  buildSafeBlobPathname,
+  inferMediaContentType,
+} from "@/lib/media-config";
 import type { CmsMediaRecord } from "@/lib/cms-types";
 
 export interface BlobConfigStatus {
@@ -33,7 +37,7 @@ export function getBlobConfigStatus(): BlobConfigStatus {
   };
 }
 
-function isPrivateBlobUrl(url: string): boolean {
+export function isPrivateBlobUrl(url: string): boolean {
   return url.includes(".private.blob.");
 }
 
@@ -43,6 +47,64 @@ export function toPublicDisplayUrl(rawUrl: string, pathname: string): string {
     return `/media/${cleanPathname}`;
   }
   return rawUrl;
+}
+
+export interface UpsertMediaRecordInput {
+  rawUrl: string;
+  pathname: string;
+  contentType?: string;
+  size?: number;
+  label?: string;
+  alt?: string;
+}
+
+export async function upsertMediaRecord(
+  input: UpsertMediaRecordInput
+): Promise<CmsMediaRecord> {
+  const access: "public" | "private" = isPrivateBlobUrl(input.rawUrl)
+    ? "private"
+    : "public";
+  const displayUrl = toPublicDisplayUrl(input.rawUrl, input.pathname);
+  const fallbackName = input.pathname.split("/").pop() || input.pathname;
+  const label = input.label?.trim() || fallbackName;
+  const alt = input.alt?.trim() || label;
+  const now = new Date().toISOString();
+
+  const db = await getDb();
+  const coll = db.collection<CmsMediaRecord>("cms_media");
+  const existing = await coll.findOne(
+    { pathname: input.pathname },
+    { projection: { _id: 0 } }
+  );
+
+  const record: CmsMediaRecord = {
+    id: existing?.id ?? crypto.randomUUID(),
+    url: displayUrl,
+    rawUrl: input.rawUrl,
+    access,
+    pathname: input.pathname,
+    contentType:
+      input.contentType?.trim() || existing?.contentType || "image/*",
+    size:
+      typeof input.size === "number" && input.size > 0
+        ? input.size
+        : existing?.size ?? 0,
+    label: input.label?.trim() || existing?.label || fallbackName,
+    alt: input.alt?.trim() || existing?.alt || alt,
+    uploadedAt: existing?.uploadedAt ?? now,
+  };
+
+  try {
+    await coll.updateOne(
+      { pathname: record.pathname },
+      { $set: record },
+      { upsert: true }
+    );
+  } catch {
+    // Non-fatal if DB metadata log fails after blob upload succeeded
+  }
+
+  return record;
 }
 
 export async function uploadMediaToBlob(
@@ -56,32 +118,28 @@ export async function uploadMediaToBlob(
     );
   }
 
-  const safeFolder = (options?.folder || "nayayam-media")
-    .replace(/[^a-zA-Z0-9-_]/g, "")
-    .slice(0, 40);
-  const cleanName = file.name
-    .replace(/[^a-zA-Z0-9._-]/g, "-")
-    .replace(/-+/g, "-");
-  const pathname = `${safeFolder}/${Date.now()}-${cleanName}`;
+  const pathname = buildSafeBlobPathname(
+    options?.folder || "nayayam-media",
+    file.name
+  );
+  const contentType = inferMediaContentType(file.name, file.type) ?? undefined;
 
   let blobResult: PutBlobResult;
-  let resolvedAccess: "public" | "private" = "public";
 
   try {
     blobResult = await put(pathname, file, {
       access: "public",
       addRandomSuffix: true,
-      contentType: file.type || undefined,
+      contentType,
       storeId: status.storeId ?? undefined,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "";
     if (msg.toLowerCase().includes("private")) {
-      resolvedAccess = "private";
       blobResult = await put(pathname, file, {
         access: "private",
         addRandomSuffix: true,
-        contentType: file.type || undefined,
+        contentType,
         storeId: status.storeId ?? undefined,
       });
     } else {
@@ -89,42 +147,14 @@ export async function uploadMediaToBlob(
     }
   }
 
-  if (isPrivateBlobUrl(blobResult.url)) {
-    resolvedAccess = "private";
-  }
-
-  const displayUrl =
-    resolvedAccess === "private"
-      ? toPublicDisplayUrl(blobResult.url, blobResult.pathname)
-      : blobResult.url;
-
-  const record: CmsMediaRecord = {
-    id: crypto.randomUUID(),
-    url: displayUrl,
+  return upsertMediaRecord({
     rawUrl: blobResult.url,
-    access: resolvedAccess,
     pathname: blobResult.pathname,
-    contentType: blobResult.contentType,
+    contentType: blobResult.contentType || contentType,
     size: file.size,
-    label: options?.label?.trim() || cleanName,
-    alt: options?.alt?.trim() || cleanName,
-    uploadedAt: new Date().toISOString(),
-  };
-
-  try {
-    const db = await getDb();
-    await db
-      .collection<CmsMediaRecord>("cms_media")
-      .updateOne(
-        { pathname: record.pathname },
-        { $set: record },
-        { upsert: true }
-      );
-  } catch {
-    // Non-fatal if DB metadata log fails after blob upload succeeded
-  }
-
-  return record;
+    label: options?.label,
+    alt: options?.alt,
+  });
 }
 
 export async function listMediaBlobs(): Promise<{

@@ -6,19 +6,11 @@ import {
   uploadMediaToBlob,
 } from "@/lib/blob";
 import { parseJsonBody } from "@/lib/api-validation";
+import {
+  MAX_MEDIA_UPLOAD_BYTES,
+  inferMediaContentType,
+} from "@/lib/media-config";
 import { isValidAssetUrl } from "@/lib/validation";
-
-const ALLOWED_IMAGE_TYPES = new Set([
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-  "image/svg+xml",
-  "application/pdf",
-]);
-
-const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export async function GET() {
   const session = await getAdminSession();
@@ -57,17 +49,18 @@ export async function POST(request: Request) {
       );
     }
 
-    if (file.size === 0 || file.size > MAX_BYTES) {
+    if (file.size === 0 || file.size > MAX_MEDIA_UPLOAD_BYTES) {
       return NextResponse.json(
-        { error: "File size must be between 1 byte and 10 MB." },
+        { error: "File size must be between 1 byte and 25 MB." },
         { status: 400 }
       );
     }
 
-    if (!file.type || !ALLOWED_IMAGE_TYPES.has(file.type)) {
+    const inferredType = inferMediaContentType(file.name, file.type);
+    if (!inferredType) {
       return NextResponse.json(
         {
-          error: `Unsupported or missing file MIME type "${file.type || "unknown"}". Upload JPEG, PNG, WEBP, AVIF, SVG or PDF.`,
+          error: `Unsupported or missing file type "${file.type || "unknown"}". Upload JPEG, PNG, WEBP, AVIF, SVG or PDF.`,
         },
         { status: 400 }
       );

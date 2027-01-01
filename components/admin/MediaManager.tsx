@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { CmsMediaRecord, MediaSlots } from "@/lib/cms-types";
 import type { BlobConfigStatus } from "@/lib/blob";
+import { uploadAdminMediaFile } from "@/lib/client-upload";
 import { isValidAssetUrl } from "@/lib/validation";
 import { AdminCard, Field } from "@/components/admin/AdminHelpers";
 
@@ -92,6 +93,7 @@ export function MediaManager({
   };
   const [blobs, setBlobs] = useState<CmsMediaRecord[]>(initialBlobs);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
@@ -104,46 +106,37 @@ export function MediaManager({
     setUploadError(null);
     setUploadNotice(null);
     setUploading(true);
+    setUploadProgress(0);
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("folder", "nayayam");
-      formData.append("label", labelInput.trim() || file.name);
-      formData.append("alt", labelInput.trim() || file.name);
-
-      const res = await fetch("/api/admin/media", {
-        method: "POST",
-        body: formData,
+      const item = await uploadAdminMediaFile(file, {
+        folder: "nayayam",
+        label: labelInput.trim() || file.name,
+        alt: labelInput.trim() || file.name,
+        blobStatus,
+        existingBlobs: blobs,
+        onProgress: setUploadProgress,
       });
 
-      const data = (await res.json()) as {
-        item?: CmsMediaRecord;
-        error?: string;
-      };
-
-      if (!res.ok || !data.item) {
-        setUploadError(data.error || "Upload failed.");
-        setUploading(false);
-        return;
-      }
-
-      setBlobs((prev) => [data.item!, ...prev]);
+      setBlobs((prev) => [item, ...prev]);
       if (assignSlot) {
-        const updated = { ...media, [assignSlot]: data.item.url };
+        const updated = { ...media, [assignSlot]: item.url };
         setMedia(updated);
         await onSaveMediaSlots(updated);
         setUploadNotice(
-          `Uploaded "${data.item.label}" to Vercel Blob and assigned to slot.`
+          `Uploaded "${item.label}" to Vercel Blob and assigned to slot.`
         );
       } else {
-        setUploadNotice(`Uploaded "${data.item.label}" to Vercel Blob.`);
+        setUploadNotice(`Uploaded "${item.label}" to Vercel Blob.`);
       }
       setLabelInput("");
-      e.target.value = "";
-    } catch {
-      setUploadError("Network error while uploading file.");
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Upload failed. Please try again."
+      );
     } finally {
+      e.target.value = "";
+      setUploadProgress(null);
       setUploading(false);
     }
   };
@@ -233,7 +226,7 @@ export function MediaManager({
       {/* Upload Box */}
       <AdminCard
         title="Upload Media to Vercel Blob"
-        subtitle="Upload official logos, founder portrait, or editorial architectural photos (JPEG, PNG, WEBP, AVIF, SVG, PDF up to 10 MB)."
+        subtitle="Upload official logos, founder portrait, or editorial architectural photos (JPEG, PNG, WEBP, AVIF, SVG, PDF up to 25 MB)."
       >
         {uploadError && (
           <div className="border border-red-800/30 bg-red-50 px-4 py-3 text-xs text-red-900">
@@ -278,11 +271,13 @@ export function MediaManager({
           <UploadCloud className="h-8 w-8 text-gold-accessible mb-2" />
           <span className="text-sm font-medium text-navy">
             {uploading
-              ? "Uploading to Vercel Blob..."
+              ? uploadProgress !== null
+                ? `Uploading to Vercel Blob (${uploadProgress}%)...`
+                : "Uploading to Vercel Blob..."
               : "Click to choose an image file to upload"}
           </span>
           <span className="mt-1 text-xs text-muted">
-            Supports WEBP, PNG, JPG, AVIF, SVG, PDF (Max 10 MB)
+            Supports WEBP, PNG, JPG, AVIF, SVG, PDF (Max 25 MB · Direct Blob upload)
           </span>
           <input
             type="file"

@@ -16,6 +16,7 @@ import type {
   CmsTeamMember,
 } from "@/lib/cms-types";
 import type { BlobConfigStatus } from "@/lib/blob";
+import { uploadAdminMediaFile } from "@/lib/client-upload";
 import {
   compareOrderIndex,
   findDuplicateOrderIndex,
@@ -69,6 +70,7 @@ export function TeamManager({
   );
   const [busy, setBusy] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [uploadStatusMsg, setUploadStatusMsg] = useState<string | null>(null);
 
   const selectItem = (item: CmsTeamMember) => {
@@ -93,37 +95,30 @@ export function TeamManager({
     onErrorNotice("");
     setUploadStatusMsg(null);
     setUploadingPhoto(true);
+    setUploadProgress(0);
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("folder", "nayayam-team");
-      formData.append("label", draft.name.trim() || file.name);
-      formData.append("alt", draft.name.trim() || file.name);
-
-      const res = await fetch("/api/admin/media", {
-        method: "POST",
-        body: formData,
+      const item = await uploadAdminMediaFile(file, {
+        folder: "nayayam-team",
+        label: draft.name.trim() || file.name,
+        alt: draft.name.trim() || file.name,
+        blobStatus,
+        existingBlobs: blobs,
+        onProgress: setUploadProgress,
       });
-      const data = (await res.json()) as {
-        item?: CmsMediaRecord;
-        error?: string;
-      };
 
-      if (!res.ok || !data.item) {
-        onErrorNotice(data.error || "Failed to upload portrait image.");
-        return;
-      }
-
-      setBlobs((prev) => [data.item!, ...prev]);
-      setDraft((prev) => ({ ...prev, photoUrl: data.item!.url }));
+      setBlobs((prev) => [item, ...prev]);
+      setDraft((prev) => ({ ...prev, photoUrl: item.url }));
       setUploadStatusMsg(
         "Photo uploaded to Vercel Blob. Click Save Member to publish changes."
       );
-    } catch {
-      onErrorNotice("Network error while uploading portrait image.");
+    } catch (err) {
+      onErrorNotice(
+        err instanceof Error ? err.message : "Failed to upload portrait image."
+      );
     } finally {
       e.target.value = "";
+      setUploadProgress(null);
       setUploadingPhoto(false);
     }
   };
@@ -475,7 +470,11 @@ export function TeamManager({
                       <UploadCloud className="h-3.5 w-3.5" />
                     )}
                     <span>
-                      {uploadingPhoto ? "Uploading..." : "Upload Portrait Image"}
+                      {uploadingPhoto
+                        ? uploadProgress !== null
+                          ? `Uploading (${uploadProgress}%)...`
+                          : "Uploading..."
+                        : "Upload Portrait Image"}
                     </span>
                     <input
                       type="file"
