@@ -191,34 +191,35 @@ export function MediaManager({
             </span>
             <span className="border border-navy/15 bg-ivory px-2.5 py-1">
               BLOB_WEBHOOK_PUBLIC_KEY:{" "}
-              {blobStatus.hasWebhookPublicKey ? "Configured" : "Missing"}
+              {blobStatus.hasWebhookPublicKey
+                ? "Configured"
+                : blobStatus.webhookPublicKeyMalformed
+                  ? "Invalid multiline format"
+                  : "Optional"}
             </span>
             <span className="border border-navy/15 bg-ivory px-2.5 py-1">
               Upload Auth:{" "}
-              {blobStatus.hasReadWriteToken
-                ? "BLOB_READ_WRITE_TOKEN"
-                : blobStatus.hasOidcToken
-                  ? "Vercel OIDC"
-                  : "Needs BLOB_READ_WRITE_TOKEN locally"}
+              {blobStatus.hasOidcToken
+                ? "Vercel OIDC"
+                : blobStatus.hasReadWriteToken
+                  ? "BLOB_READ_WRITE_TOKEN"
+                  : blobStatus.rwTokenMismatch
+                    ? "Store Mismatch in .env"
+                    : "Run npx vercel link && npx vercel env pull"}
             </span>
           </div>
         </div>
 
-        {!blobStatus.canUploadServerSide ? (
+        {blobStatus.configError ? (
           <p className="text-xs leading-relaxed text-amber-900 bg-amber-50 border border-amber-800/25 p-3.5">
-            Your environment defines <code>BLOB_STORE_ID</code> and{" "}
-            <code>BLOB_WEBHOOK_PUBLIC_KEY</code>. On Vercel deployments with
-            OIDC enabled, uploads authenticate automatically; for local
-            development, add <code>BLOB_READ_WRITE_TOKEN</code> from your Vercel
-            Blob Store settings into <code>.env</code> so server uploads and
-            store listing can authenticate.
+            {blobStatus.configError}
           </p>
         ) : (
           <p className="text-xs leading-relaxed text-charcoal/80 bg-ivory/70 border border-navy/10 p-3">
-            Connected to Vercel Blob. Both <strong>public</strong> and{" "}
-            <strong>private</strong> Vercel Blob stores are supported
-            automatically (private blobs are served securely through{" "}
-            <code>/media/...</code>).
+            Connected to Vercel Blob
+            {blobStatus.storeId ? ` (${blobStatus.storeId})` : ""}. Public CDN
+            stores serve images directly; private stores are served through{" "}
+            <code>/media/...</code>.
           </p>
         )}
       </div>

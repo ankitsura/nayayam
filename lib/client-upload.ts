@@ -29,10 +29,7 @@ function resolveInitialAccess(
   ) {
     return "private";
   }
-  if (existingBlobs?.some((b) => b.access === "public")) {
-    return "public";
-  }
-  return "private";
+  return "public";
 }
 
 function isAccessMismatchMessage(message: string): boolean {
@@ -65,12 +62,12 @@ export async function uploadAdminMediaFile(
   }
 
   const { blobStatus } = options;
-  if (
-    !blobStatus.hasReadWriteToken &&
-    !(blobStatus.hasWebhookPublicKey && blobStatus.hasOidcToken)
-  ) {
+  if (blobStatus.configError && !blobStatus.canUploadServerSide) {
+    throw new Error(blobStatus.configError);
+  }
+  if (!blobStatus.canUploadServerSide) {
     throw new Error(
-      "Vercel Blob upload credentials missing: configure BLOB_READ_WRITE_TOKEN (or Vercel OIDC + BLOB_WEBHOOK_PUBLIC_KEY)."
+      'Vercel Blob upload credentials missing: run "npx vercel login && npx vercel link && npx vercel env pull" or set a matching BLOB_READ_WRITE_TOKEN.'
     );
   }
 
@@ -86,12 +83,11 @@ export async function uploadAdminMediaFile(
   const performUpload = async (
     access: "private" | "public"
   ): Promise<PutBlobResult> => {
-    if (blobStatus.hasReadWriteToken) {
-      return upload(pathname, file, {
+    if (blobStatus.hasOidcToken) {
+      return uploadPresigned(pathname, file, {
         access,
         contentType,
-        handleUploadUrl: "/api/admin/media/client-upload",
-        multipart: file.size > 15 * 1024 * 1024,
+        handleUploadUrl: "/api/admin/media/presigned",
         clientPayload,
         onUploadProgress: options.onProgress
           ? ({ percentage }) => options.onProgress?.(Math.round(percentage))
@@ -99,10 +95,11 @@ export async function uploadAdminMediaFile(
       });
     }
 
-    return uploadPresigned(pathname, file, {
+    return upload(pathname, file, {
       access,
       contentType,
-      handleUploadUrl: "/api/admin/media/presigned",
+      handleUploadUrl: "/api/admin/media/client-upload",
+      multipart: file.size > 15 * 1024 * 1024,
       clientPayload,
       onUploadProgress: options.onProgress
         ? ({ percentage }) => options.onProgress?.(Math.round(percentage))

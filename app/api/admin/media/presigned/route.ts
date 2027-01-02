@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
-import { issueSignedToken } from "@vercel/blob";
+import { issueSignedToken, presignUrl } from "@vercel/blob";
 import {
   handleUploadPresigned,
   type HandleUploadPresignedBody,
 } from "@vercel/blob/client";
 import { getAdminSession } from "@/lib/auth";
 import { parseJsonBody } from "@/lib/api-validation";
-import { getBlobConfigStatus, upsertMediaRecord } from "@/lib/blob";
+import {
+  assertValidBlobAuth,
+  getBlobConfigStatus,
+  getNormalizedWebhookPublicKey,
+  upsertMediaRecord,
+} from "@/lib/blob";
 import {
   ALLOWED_MEDIA_CONTENT_TYPES,
   MAX_MEDIA_UPLOAD_BYTES,
@@ -34,8 +39,9 @@ function parseMetadataPayload(raw?: string | null): {
 }
 
 /**
- * Handles Vercel Blob presigned client uploads and verifies completion
- * callbacks via BLOB_WEBHOOK_PUBLIC_KEY.
+ * Handles Vercel Blob presigned client uploads via OIDC + BLOB_STORE_ID
+ * (or matching BLOB_READ_WRITE_TOKEN). Works both with and without
+ * BLOB_WEBHOOK_PUBLIC_KEY when emitting presigned PUT URL payloads.
  */
 export async function POST(request: Request) {
   const parsed = await parseJsonBody<HandleUploadPresignedBody>(request);
@@ -51,52 +57,113 @@ export async function POST(request: Request) {
     }
 
     const status = getBlobConfigStatus();
-    if (!status.hasWebhookPublicKey) {
+    if (body.type !== "blob.upload-completed") {
+      assertValidBlobAuth(status);
+    }
+
+    const webhookPublicKey = getNormalizedWebhookPublicKey();
+    if (webhookPublicKey) {
+      const response = await handleUploadPresigned({
+        body,
+        request,
+        webhookPublicKey,
+        getSignedToken: async (pathname, clientPayload) => {
+          if (!isAllowedMediaPathname(pathname)) {
+            throw new Error("Invalid media upload destination path.");
+          }
+
+          const token = await issueSignedToken({
+            operations: ["put"],
+            pathname,
+            storeId: status.storeId ?? undefined,
+            allowedContentTypes: [...ALLOWED_MEDIA_CONTENT_TYPES],
+            maximumSizeInBytes: MAX_MEDIA_UPLOAD_BYTES,
+          });
+
+          return {
+            token,
+            urlOptions: {
+              addRandomSuffix: true,
+              tokenPayload: clientPayload ?? pathname,
+            },
+          };
+        },
+        onUploadCompleted: async ({ blob, tokenPayload }) => {
+          const meta = parseMetadataPayload(tokenPayload);
+          await upsertMediaRecord({
+            rawUrl: blob.url,
+            pathname: blob.pathname,
+            contentType: blob.contentType,
+            size: meta.size,
+            label: meta.label,
+            alt: meta.alt,
+          });
+        },
+      });
+
+      return NextResponse.json(response);
+    }
+
+    if (body.type === "blob.upload-completed") {
       return NextResponse.json(
-        { error: "BLOB_WEBHOOK_PUBLIC_KEY is not configured." },
-        { status: 500 }
+        { error: "BLOB_WEBHOOK_PUBLIC_KEY is not configured for webhooks." },
+        { status: 400 }
       );
     }
 
-    const response = await handleUploadPresigned({
-      body,
-      request,
-      webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY,
-      getSignedToken: async (pathname, clientPayload) => {
-        if (!isAllowedMediaPathname(pathname)) {
-          throw new Error("Invalid media upload destination path.");
-        }
+    if (body.type !== "blob.generate-presigned-url") {
+      return NextResponse.json(
+        { error: "Unsupported presigned upload event type." },
+        { status: 400 }
+      );
+    }
 
-        const token = await issueSignedToken({
-          operations: ["put"],
-          pathname,
-          storeId: status.storeId ?? undefined,
-          allowedContentTypes: [...ALLOWED_MEDIA_CONTENT_TYPES],
-          maximumSizeInBytes: MAX_MEDIA_UPLOAD_BYTES,
-        });
+    const { pathname } = body.payload;
+    if (!isAllowedMediaPathname(pathname)) {
+      return NextResponse.json(
+        { error: "Invalid media upload destination path." },
+        { status: 400 }
+      );
+    }
 
-        return {
-          token,
-          urlOptions: {
-            addRandomSuffix: true,
-            tokenPayload: clientPayload ?? pathname,
-          },
-        };
-      },
-      onUploadCompleted: async ({ blob, tokenPayload }) => {
-        const meta = parseMetadataPayload(tokenPayload);
-        await upsertMediaRecord({
-          rawUrl: blob.url,
-          pathname: blob.pathname,
-          contentType: blob.contentType,
-          size: meta.size,
-          label: meta.label,
-          alt: meta.alt,
-        });
-      },
+    const signedToken = await issueSignedToken({
+      operations: ["put"],
+      pathname,
+      storeId: status.storeId ?? undefined,
+      allowedContentTypes: [...ALLOWED_MEDIA_CONTENT_TYPES],
+      maximumSizeInBytes: MAX_MEDIA_UPLOAD_BYTES,
     });
 
-    return NextResponse.json(response);
+    const { presignedUrl } = await presignUrl(signedToken, {
+      operation: "put",
+      pathname,
+      access: "public",
+      addRandomSuffix: true,
+    });
+
+    const urlObj = new URL(presignedUrl);
+    const delegationToken =
+      urlObj.searchParams.get("vercel-blob-delegation") || "";
+    const signature = urlObj.searchParams.get("vercel-blob-signature") || "";
+    const params: Record<string, string> = {};
+    for (const [key, value] of urlObj.searchParams.entries()) {
+      if (
+        key !== "pathname" &&
+        key !== "vercel-blob-delegation" &&
+        key !== "vercel-blob-signature"
+      ) {
+        params[key] = value;
+      }
+    }
+
+    return NextResponse.json({
+      type: "blob.generate-presigned-url",
+      presignedUrlPayload: {
+        delegationToken,
+        signature,
+        params,
+      },
+    });
   } catch (err) {
     return NextResponse.json(
       {

@@ -502,8 +502,8 @@ export function TeamManager({
 
                 {!blobStatus.canUploadServerSide && (
                   <p className="text-[11px] text-amber-800">
-                    Direct upload requires BLOB_READ_WRITE_TOKEN in .env (you
-                    can still paste a URL below).
+                    {blobStatus.configError ||
+                      'Direct upload requires Vercel OIDC ("npx vercel link && npx vercel env pull") or a matching BLOB_READ_WRITE_TOKEN (you can still paste a URL below).'}
                   </p>
                 )}
 

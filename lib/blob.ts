@@ -12,29 +12,105 @@ import type { CmsMediaRecord } from "@/lib/cms-types";
 
 export interface BlobConfigStatus {
   storeId: string | null;
+  rwTokenStoreId: string | null;
+  rwTokenMismatch: boolean;
   hasWebhookPublicKey: boolean;
+  webhookPublicKeyMalformed: boolean;
   hasReadWriteToken: boolean;
   hasOidcToken: boolean;
   canUploadServerSide: boolean;
+  configError: string | null;
+}
+
+function normalizeStoreId(storeId: string): string {
+  return storeId.startsWith("store_")
+    ? storeId.slice("store_".length)
+    : storeId;
+}
+
+function parseStoreIdFromRwToken(token: string): string | null {
+  const parts = token.split("_");
+  return parts[3]?.trim() || null;
+}
+
+/**
+ * Validates and normalizes BLOB_WEBHOOK_PUBLIC_KEY (including quoted `\n`
+ * single-line PEM values). Returns null if unset or truncated/malformed
+ * (e.g., an unquoted multiline PEM where dotenv only captures line 1).
+ */
+export function getNormalizedWebhookPublicKey(): string | null {
+  const raw = process.env.BLOB_WEBHOOK_PUBLIC_KEY?.trim();
+  if (!raw) return null;
+
+  const normalized = raw.replace(/\\n/g, "\n").trim();
+  const hasFullPem = /-----BEGIN PUBLIC KEY-----[^-]+-----END PUBLIC KEY-----/.test(
+    normalized
+  );
+  if (!hasFullPem) {
+    return null;
+  }
+
+  try {
+    crypto.createPublicKey(normalized);
+    return normalized;
+  } catch {
+    return null;
+  }
 }
 
 export function getBlobConfigStatus(): BlobConfigStatus {
   const storeId = process.env.BLOB_STORE_ID?.trim() || null;
-  const hasWebhookPublicKey = Boolean(
-    process.env.BLOB_WEBHOOK_PUBLIC_KEY?.trim()
+  const rawRwToken = process.env.BLOB_READ_WRITE_TOKEN?.trim() || "";
+  const rwTokenStoreId = rawRwToken
+    ? parseStoreIdFromRwToken(rawRwToken)
+    : null;
+  const rwTokenMismatch = Boolean(
+    storeId &&
+      rwTokenStoreId &&
+      normalizeStoreId(storeId) !== normalizeStoreId(rwTokenStoreId)
   );
-  const hasReadWriteToken = Boolean(
-    process.env.BLOB_READ_WRITE_TOKEN?.trim()
+  const rawWebhookPublicKey = process.env.BLOB_WEBHOOK_PUBLIC_KEY?.trim() || "";
+  const normalizedWebhookPublicKey = getNormalizedWebhookPublicKey();
+  const hasWebhookPublicKey = Boolean(normalizedWebhookPublicKey);
+  const webhookPublicKeyMalformed = Boolean(
+    rawWebhookPublicKey && !normalizedWebhookPublicKey
   );
-  const hasOidcToken = Boolean(process.env.VERCEL_OIDC_TOKEN?.trim());
+  const hasReadWriteToken = Boolean(rawRwToken) && !rwTokenMismatch;
+  const hasOidcToken = Boolean(
+    process.env.VERCEL_OIDC_TOKEN?.trim() ||
+      process.env.VERCEL_OIDC_TOKEN_FILE?.trim() ||
+      (process.env.VERCEL === "1" && Boolean(storeId))
+  );
+
+  const canUploadServerSide =
+    hasReadWriteToken || (hasOidcToken && Boolean(storeId));
+
+  let configError: string | null = null;
+  if (rwTokenMismatch && !hasOidcToken) {
+    configError = `BLOB_READ_WRITE_TOKEN belongs to store "${rwTokenStoreId}", which does not match BLOB_STORE_ID ("${storeId}"). Remove the stale BLOB_READ_WRITE_TOKEN from .env and run "npx vercel link && npx vercel env pull" (or update BLOB_READ_WRITE_TOKEN to match ${storeId}).`;
+  } else if (!canUploadServerSide) {
+    configError = storeId
+      ? 'Blob store authentication not found locally. BLOB_STORE_ID alone is not an auth credential—run "npx vercel login && npx vercel link && npx vercel env pull" to fetch VERCEL_OIDC_TOKEN into .env.local (or set a matching BLOB_READ_WRITE_TOKEN).'
+      : 'Vercel Blob is not configured. Run "npx vercel link && npx vercel env pull" or configure BLOB_STORE_ID / BLOB_READ_WRITE_TOKEN.';
+  }
 
   return {
     storeId,
+    rwTokenStoreId,
+    rwTokenMismatch,
     hasWebhookPublicKey,
+    webhookPublicKeyMalformed,
     hasReadWriteToken,
     hasOidcToken,
-    canUploadServerSide: hasReadWriteToken || (hasOidcToken && Boolean(storeId)),
+    canUploadServerSide,
+    configError,
   };
+}
+
+export function assertValidBlobAuth(status = getBlobConfigStatus()): void {
+  if (status.configError && !status.canUploadServerSide) {
+    throw new Error(status.configError);
+  }
 }
 
 export function isPrivateBlobUrl(url: string): boolean {
@@ -112,11 +188,7 @@ export async function uploadMediaToBlob(
   options?: { folder?: string; label?: string; alt?: string }
 ): Promise<CmsMediaRecord> {
   const status = getBlobConfigStatus();
-  if (!status.canUploadServerSide) {
-    throw new Error(
-      "Vercel Blob upload credentials missing: add BLOB_READ_WRITE_TOKEN in .env (or deploy on Vercel with OIDC enabled for BLOB_STORE_ID)."
-    );
-  }
+  assertValidBlobAuth(status);
 
   const pathname = buildSafeBlobPathname(
     options?.folder || "nayayam-media",
@@ -223,6 +295,8 @@ export async function listMediaBlobs(): Promise<{
 
 export async function deleteMediaBlob(urlOrPathname: string): Promise<void> {
   const status = getBlobConfigStatus();
+  assertValidBlobAuth(status);
+
   const db = await getDb();
   const coll = db.collection<CmsMediaRecord>("cms_media");
 

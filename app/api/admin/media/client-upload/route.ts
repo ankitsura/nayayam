@@ -47,8 +47,12 @@ export async function POST(request: Request) {
     const status = getBlobConfigStatus();
     if (!status.hasReadWriteToken) {
       return NextResponse.json(
-        { error: "BLOB_READ_WRITE_TOKEN is required for direct client upload." },
-        { status: 500 }
+        {
+          error:
+            status.configError ||
+            "A matching BLOB_READ_WRITE_TOKEN is required for client token uploads.",
+        },
+        { status: 400 }
       );
     }
 
